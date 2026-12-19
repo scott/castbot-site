@@ -1,4 +1,38 @@
 (function () {
+  /* ---------- Responsive Hamburger Navigation ---------- */
+  var menuBtn = document.getElementById("nav-menu-btn");
+  var navDrawer = document.getElementById("nav-drawer");
+
+  function setMenuOpen(open) {
+    if (!menuBtn || !navDrawer) return;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    navDrawer.hidden = !open;
+  }
+
+  if (menuBtn && navDrawer) {
+    menuBtn.addEventListener("click", function () {
+      setMenuOpen(navDrawer.hidden);
+    });
+    navDrawer.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () { setMenuOpen(false); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !navDrawer.hidden) {
+        setMenuOpen(false);
+        menuBtn.focus();
+      }
+    });
+    document.addEventListener("click", function (e) {
+      if (!navDrawer.hidden && !navDrawer.contains(e.target) && !menuBtn.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 1040 && !navDrawer.hidden) setMenuOpen(false);
+    });
+  }
+
   /* ---------- Interactive Workspace Preview ---------- */
   var ledgerRunning = false;
   var approvalState = "pending";
@@ -333,40 +367,6 @@
   });
 
   renderStage();
-
-  /* ---------- Interactive Wire Inspector ---------- */
-  var wires = {
-    gh: [
-      { cls: "", title: "1. Guest -> Loopback (127.0.0.1:8090)", body: "POST /egress/http\nprovider: github\npath: /repos/org/docs/pulls\nAuthorization: (none in guest)" },
-      { cls: "", title: "2. Control Plane Check", body: "sha256(method+path+body): 9f4a...c81e\nApproval card: APPROVED (single-use)\nVault lookup: GITHUB_CONNECTION" },
-      { cls: "ok", title: "3. Host -> api.github.com:443", body: "HTTPS 443 public IP verified\nAuthorization: Bearer gho_*** (injected)\nResponse scrubbed -> 201 Created" }
-    ],
-    llm: [
-      { cls: "", title: "1. Cast Runtime -> castlet", body: "X-Castbot-Model-Proxy: 1\nAuthorization: Bearer boot_placeholder_9a2f\n(real provider key never in VM)" },
-      { cls: "", title: "2. Control Plane Model Proxy", body: "Verified machine token + agent model\nRate & in-flight cap: OK\nInjected: CASTBOT_PROVIDER_KEY_ANTHROPIC" },
-      { cls: "ok", title: "3. Upstream -> SSE Thread", body: "Key & request body never logged\nTokens stream back to MicroVM\nBrowser catches up on reconnect" }
-    ],
-    ssrf: [
-      { cls: "", title: "1. Guest Request Attempt", body: "GET http://169.254.169.254/metadata/v1/\nor 302 redirect to evil.example" },
-      { cls: "err", title: "2. Allowlist & Resolver Guard", body: "Non-HTTPS / IP literal rejected\nPrivate, loopback, link-local blocked\nOff-allowlist redirects refused" },
-      { cls: "err", title: "3. Fixed Refusal Returned", body: "HTTP 403 Forbidden\n{\"error\":\"redirect_refused\"}\nUpstream dialed: false" }
-    ]
-  };
-
-  function renderWire(k) {
-    document.getElementById("wire-cols").innerHTML = wires[k].map(function (c) {
-      return '<div class="wire-col ' + c.cls + '"><b>' + c.title + '</b><pre class="wire-pre">' + c.body + "</pre></div>";
-    }).join("");
-  }
-
-  document.querySelectorAll("[data-wire]").forEach(function (b) {
-    b.onclick = function () {
-      document.querySelectorAll("[data-wire]").forEach(function (x) { x.classList.remove("on"); });
-      b.classList.add("on");
-      renderWire(b.getAttribute("data-wire"));
-    };
-  });
-  renderWire("gh");
 
   /* ---------- 7 Surfaces Interactive Explorer ---------- */
   var surfaces = [

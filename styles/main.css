@@ -95,8 +95,66 @@ header.nav {
   font-size: 14.5px;
   color: var(--tx2);
 }
+.nav-links a { white-space: nowrap; }
 .nav-links a:hover { color: var(--tx); }
 .nav-acts { display: flex; align-items: center; gap: 8px; }
+
+/* Hamburger Button & Mobile Drawer */
+.menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surf);
+  color: var(--tx);
+  padding: 0;
+  transition: background .15s, border-color .15s;
+}
+.menu-btn:hover { background: var(--raise); border-color: var(--line2); }
+.menu-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menu-btn .ico-close { display: none; }
+.menu-btn[aria-expanded="true"] .ico-open { display: none; }
+.menu-btn[aria-expanded="true"] .ico-close { display: block; }
+
+.nav-drawer {
+  border-top: 1px solid var(--line);
+  background: var(--bg2);
+}
+.nav-drawer[hidden] { display: none; }
+.nav-drawer-in {
+  padding: 14px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-drawer-in > a {
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--tx2);
+  transition: background .12s, color .12s;
+}
+.nav-drawer-in > a:hover { background: var(--surf); color: var(--tx); }
+.nav-drawer-acts {
+  display: none;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.nav-drawer-acts .btn { flex: 1; }
 
 /* Theme Toggle Button */
 .theme-btn {
@@ -304,24 +362,6 @@ section.block { padding: 84px 0; border-top: 1px solid var(--line); }
   gap: 4px;
 }
 
-.wire-box {
-  margin-top: 22px;
-  background: var(--surf);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 20px 22px;
-}
-.wire-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.wire-title { font-family: var(--hd); font-size: 16px; }
-.wire-sub { display: block; font-size: 13px; color: var(--tx2); }
-.wire-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .wire-tab {
   border: 1px solid var(--line);
   background: var(--bg2);
@@ -332,30 +372,6 @@ section.block { padding: 84px 0; border-top: 1px solid var(--line); }
 }
 .wire-tab:hover { border-color: var(--line2); color: var(--tx); }
 .wire-tab.on { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-weight: 700; }
-.wire-cols {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-.wire-col {
-  background: var(--con-bg);
-  color: var(--con-tx);
-  border-radius: 10px;
-  padding: 14px;
-  font: 400 12.5px var(--mono);
-  border: 1px solid var(--line);
-}
-.wire-col b {
-  display: block;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #ff8f5a;
-  margin-bottom: 6px;
-}
-.wire-col.ok b { color: #4ade9b; }
-.wire-col.err b { color: #ff6b6b; }
-.wire-pre { margin: 0; white-space: pre-wrap; }
 
 /* Capabilities 7-surface interactive tabs */
 .tabs-wrap {
@@ -659,16 +675,23 @@ footer {
 .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
 .foot-links a:hover { color: var(--tx); }
 
+@media (max-width: 1040px) {
+  .nav-links { display: none; }
+  .menu-btn { display: inline-flex; }
+}
 @media (max-width: 1020px) {
-  .arch-grid, .runtime-grid, .wire-cols { grid-template-columns: 1fr; gap: 14px; }
+  .arch-grid, .runtime-grid { grid-template-columns: 1fr; gap: 14px; }
   .arch-arrow { transform: rotate(90deg); height: 28px; }
   .tabs-wrap { grid-template-columns: 1fr; }
   .conn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps-3 { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-  .nav-links { display: none; }
   .hero { padding: 48px 0 36px; }
   .tab-facts, .rt-kv, .tp-policy-grid { grid-template-columns: 1fr; }
   .install-box { padding: 24px; }
+}
+@media (max-width: 600px) {
+  .nav-act-gh, .nav-act-cta { display: none; }
+  .nav-drawer-acts { display: flex; }
 }

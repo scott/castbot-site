@@ -9,7 +9,7 @@ Marketing website for [castbot](https://github.com/scott/castbot), built with pl
 - `styles/main.css`: Page layout, sections, and responsive rules.
 - `styles/demo.css`: Interactive castbot workspace preview (desktop and phone modes).
 - `scripts/theme.js`: Theme toggle with `localStorage` persistence and system preference detection.
-- `scripts/site.js`: Interactive workspace preview, wire boundary inspector, 7-panel explorer, connection filters, and install command switcher.
+- `scripts/site.js`: Responsive navigation menu, interactive workspace preview, 7-panel explorer, connection filters, and install command switcher.
 - `assets/`: SVG favicon and bundled `woff2` fonts (`Bricolage Grotesque`, `Hanken Grotesk`, `IBM Plex Mono`).
 - `prototypes/`: Archived design exploration prototypes (`prototypes/index.html`).
 
