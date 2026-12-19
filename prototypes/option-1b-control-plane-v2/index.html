@@ -1,0 +1,2175 @@
+<!doctype html>
+<html lang="en" data-proto="1b">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>castbot | Control Plane for Isolated Cast Agents (v2)</title>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <style>
+    :root {
+      --bg: #0d1214;
+      --bg2: #11181b;
+      --surf: #151d21;
+      --raise: #1b252a;
+      --hover: #212d33;
+      --line: #27343b;
+      --line2: #33434b;
+      --tx: #e7eef0;
+      --tx2: #a9b8be;
+      --tx3: #7d8f97;
+      --acc: #ff8f5a;
+      --acc-hi: #ffa175;
+      --acc-ink: #2a1206;
+      --acc-soft: rgba(255, 143, 90, 0.14);
+      --acc-line: rgba(255, 143, 90, 0.44);
+      --ok: #4ade9b;
+      --ok-soft: rgba(74, 222, 155, 0.13);
+      --ok-line: rgba(74, 222, 155, 0.28);
+      --start: #6cb6ff;
+      --start-soft: rgba(108, 182, 255, 0.14);
+      --pause: #9aa6ad;
+      --pause-soft: rgba(154, 166, 173, 0.14);
+      --err: #ff6b6b;
+      --err-soft: rgba(255, 107, 107, 0.13);
+      --warn: #f2c14e;
+      --con-bg: #080c0d;
+      --con-tx: #cfe3d9;
+      --nav-bg: rgba(13, 18, 20, 0.82);
+      --chrome-bg: #0a0e10;
+      --user-bubble: #47362c;
+      --user-bubble-line: rgba(255, 143, 90, 0.3);
+      --warm-card-bg: linear-gradient(180deg, rgba(255, 143, 90, 0.11), rgba(21, 29, 33, 0.96));
+      --center-node-bg: linear-gradient(180deg, rgba(255, 143, 90, 0.1), var(--surf) 55%);
+      --install-bg: linear-gradient(145deg, var(--surf), var(--bg2));
+      --step-bg: rgba(13, 18, 20, 0.55);
+      --grid-line: rgba(255, 255, 255, 0.025);
+      --glow-a: rgba(255, 143, 90, 0.13);
+      --glow-b: rgba(74, 222, 155, 0.06);
+      --shadow-lg: 0 32px 90px rgba(0, 0, 0, 0.52);
+      --ui: "Hanken Grotesk", system-ui, -apple-system, sans-serif;
+      --hd: "Bricolage Grotesque", "Hanken Grotesk", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --r: 12px;
+      --r2: 18px;
+      color-scheme: dark;
+    }
+
+    html.light {
+      --bg: #f6f4f1;
+      --bg2: #efece7;
+      --surf: #ffffff;
+      --raise: #f3f0eb;
+      --hover: #ebe6df;
+      --line: #e2dcd3;
+      --line2: #d0c7bb;
+      --tx: #1b2226;
+      --tx2: #4c5a61;
+      --tx3: #6c7a82;
+      --acc: #e8662a;
+      --acc-hi: #d6581e;
+      --acc-ink: #ffffff;
+      --acc-soft: rgba(232, 102, 42, 0.11);
+      --acc-line: rgba(232, 102, 42, 0.42);
+      --ok: #138a55;
+      --ok-soft: rgba(19, 138, 85, 0.1);
+      --ok-line: rgba(19, 138, 85, 0.25);
+      --start: #2b78c9;
+      --start-soft: rgba(43, 120, 201, 0.1);
+      --pause: #6d7a81;
+      --pause-soft: rgba(109, 122, 129, 0.12);
+      --err: #c93434;
+      --err-soft: rgba(201, 52, 52, 0.09);
+      --warn: #b47d10;
+      --con-bg: #12191c;
+      --con-tx: #cfe3d9;
+      --nav-bg: rgba(246, 244, 241, 0.88);
+      --chrome-bg: #e7e2da;
+      --user-bubble: #fae8dd;
+      --user-bubble-line: rgba(232, 102, 42, 0.34);
+      --warm-card-bg: linear-gradient(180deg, rgba(232, 102, 42, 0.08), #ffffff 70%);
+      --center-node-bg: linear-gradient(180deg, rgba(232, 102, 42, 0.07), #ffffff 60%);
+      --install-bg: linear-gradient(145deg, #ffffff, #efece7);
+      --step-bg: rgba(246, 244, 241, 0.85);
+      --grid-line: rgba(27, 34, 38, 0.045);
+      --glow-a: rgba(232, 102, 42, 0.12);
+      --glow-b: rgba(19, 138, 85, 0.06);
+      --shadow-lg: 0 26px 70px rgba(60, 40, 20, 0.14);
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font: 16px/1.6 var(--ui);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background .2s ease, color .2s ease;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    h1, h2, h3, h4 { margin: 0; font-family: var(--hd); letter-spacing: -0.025em; }
+    p { margin: 0; }
+    code, pre { font-family: var(--mono); }
+
+    /* Ambient top background */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, var(--glow-a), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 85% 15%, var(--glow-b), transparent 60%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,.4) 45%, rgba(0,0,0,0) 85%);
+    }
+
+    .wrap {
+      width: min(1160px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    /* Brand */
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--hd);
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+    .brand .mark { width: 28px; height: 28px; flex: none; }
+    .brand b { font-weight: 750; color: var(--tx); }
+    .brand span { font-weight: 400; color: var(--tx2); }
+    .mark .m-bg { fill: var(--acc); }
+    .mark .m-line { fill: none; stroke: var(--acc-ink); stroke-width: 2.4; stroke-linecap: round; }
+    .mark .m-dot { fill: var(--acc-ink); }
+
+    /* Nav */
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-in {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14.5px;
+      color: var(--tx2);
+    }
+    .nav-links a:hover { color: var(--tx); }
+    .nav-acts { display: flex; align-items: center; gap: 8px; }
+
+    /* Theme Toggle Button */
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surf);
+      color: var(--tx2);
+      font: 500 13px var(--mono);
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .theme-btn:hover { background: var(--raise); border-color: var(--line2); color: var(--tx); }
+    .theme-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surf);
+      color: var(--tx);
+      font-size: 14.5px;
+      font-weight: 600;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    .btn:hover { background: var(--raise); border-color: var(--line2); }
+    .btn.pri {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: var(--acc-ink);
+    }
+    .btn.pri:hover { background: var(--acc-hi); border-color: var(--acc-hi); }
+    .btn.lg { height: 48px; padding: 0 22px; font-size: 15.5px; border-radius: 12px; }
+    .btn.sm { height: 32px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+    .btn.ghost { background: transparent; border-color: transparent; color: var(--tx2); }
+    .btn.ghost:hover { background: var(--surf); color: var(--tx); }
+
+    /* Prototype Headline Explorer Strip */
+    .hl-picker {
+      margin: 22px auto 0;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surf);
+      border: 1px dashed var(--acc-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 960px;
+    }
+    .hl-picker-lbl {
+      font: 600 11.5px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--acc);
+      margin-right: 6px;
+    }
+    .hl-chip {
+      border: 1px solid var(--line);
+      background: var(--bg2);
+      color: var(--tx2);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font: 500 12px var(--mono);
+      transition: background .12s, border-color .12s, color .12s;
+    }
+    .hl-chip:hover { border-color: var(--line2); color: var(--tx); }
+    .hl-chip.on {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: var(--acc-ink);
+      font-weight: 700;
+    }
+    .hl-angle {
+      width: 100%;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--tx3);
+      margin-top: 2px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 44px 0 44px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      font: 500 12.5px var(--mono);
+      color: var(--tx2);
+      margin-bottom: 22px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 4px var(--ok-soft);
+      display: inline-block;
+    }
+    .hero h1 {
+      font-size: clamp(40px, 5.8vw, 68px);
+      line-height: 1.04;
+      font-weight: 700;
+      max-width: 920px;
+      margin: 0 auto 18px;
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--acc);
+    }
+    .hero .lead {
+      font-size: clamp(17px, 2vw, 19.5px);
+      color: var(--tx2);
+      max-width: 670px;
+      margin: 0 auto 30px;
+      line-height: 1.56;
+    }
+    .hero-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      font: 400 13px var(--mono);
+      color: var(--tx3);
+      margin-bottom: 40px;
+    }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+    .hero-meta span::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--line2);
+    }
+    .hero-meta span:first-child::before { display: none; }
+
+    /* Interactive App Shell */
+    .demo-frame {
+      text-align: left;
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      transition: max-width .25s ease, margin .25s ease;
+    }
+    .demo-frame.phone-mode {
+      max-width: 390px;
+      margin: 0 auto;
+      border-radius: 30px;
+      border-width: 2px;
+      border-color: var(--line2);
+    }
+    .demo-chrome {
+      height: 42px;
+      padding: 0 14px;
+      background: var(--chrome-bg);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font: 500 12px var(--mono);
+      color: var(--tx3);
+    }
+    .chrome-dots { display: flex; gap: 7px; }
+    .chrome-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line2); display: block; }
+    .chrome-url {
+      padding: 3px 12px;
+      border-radius: 6px;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      color: var(--tx2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .view-switch {
+      display: inline-flex;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-btn {
+      border: 0;
+      background: transparent;
+      color: var(--tx3);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font: 600 11px var(--mono);
+    }
+    .view-btn.on { background: var(--acc); color: var(--acc-ink); }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: 244px minmax(0, 1fr) 276px;
+      min-height: 540px;
+    }
+    .demo-frame.phone-mode .app-grid {
+      grid-template-columns: 1fr;
+      min-height: 520px;
+    }
+    .demo-frame.phone-mode .insp,
+    .demo-frame.phone-mode .sb { display: none; }
+    .demo-frame.phone-mode.show-list .sb { display: flex; border-right: 0; }
+    .demo-frame.phone-mode.show-list .stage { display: none; }
+    .phone-back {
+      display: none;
+      border: 1px solid var(--line);
+      background: var(--surf);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font: 600 12px var(--mono);
+      color: var(--tx2);
+    }
+    .demo-frame.phone-mode .phone-back { display: inline-flex; }
+
+    /* Sidebar */
+    .sb {
+      background: var(--bg2);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 10px;
+    }
+    .sb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 8px 12px;
+    }
+    .sb-plus {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--acc);
+      color: var(--acc-ink);
+      border: 0;
+      font-weight: 700;
+      font-size: 17px;
+      line-height: 1;
+    }
+    .sb-search {
+      margin: 0 6px 12px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      color: var(--tx3);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sb-search kbd {
+      font: 11px var(--mono);
+      padding: 1px 5px;
+      border: 1px solid var(--line2);
+      border-radius: 5px;
+    }
+    .sb-sec {
+      font: 700 10.5px var(--ui);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--tx3);
+      padding: 10px 10px 6px;
+    }
+    .ag-btn {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 10px;
+      padding: 8px 9px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: background .12s, border-color .12s;
+      margin-bottom: 2px;
+    }
+    .ag-btn:hover { background: var(--surf); }
+    .ag-btn.on { background: var(--raise); border-color: var(--line); }
+    .av {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font: 700 14px var(--hd);
+      color: #161b1e;
+      position: relative;
+      flex: none;
+    }
+    .av.sm { width: 28px; height: 28px; border-radius: 8px; font-size: 12px; }
+    .av.coral { background: #ffb085; }
+    .av.amber { background: #ffd97d; }
+    .av.mint { background: #9ae6c5; }
+    .av.lilac { background: #c7b8ff; }
+    .av.sky { background: #9bcaff; }
+    .av .st {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid var(--bg2);
+    }
+    .st.run { background: var(--ok); }
+    .st.pause { background: var(--pause); }
+    .ag-meta { min-width: 0; flex: 1; }
+    .ag-name { font-size: 14px; font-weight: 600; color: var(--tx); line-height: 1.25; }
+    .ag-sub {
+      font-size: 12px;
+      color: var(--tx3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ag-badge {
+      font: 700 11px var(--mono);
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--acc);
+      color: var(--acc-ink);
+      display: grid;
+      place-items: center;
+    }
+    .sb-foot {
+      margin-top: auto;
+      padding: 12px 8px 2px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      color: var(--tx2);
+    }
+    .user-av {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--raise);
+      border: 1px solid var(--line2);
+      display: grid;
+      place-items: center;
+      font: 700 11px var(--hd);
+    }
+
+    /* Chat Stage */
+    .stage {
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .stage-top {
+      min-height: 60px;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .vm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font: 500 12px var(--mono);
+      border: 1px solid transparent;
+    }
+    .vm-pill.run { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-line); }
+    .vm-pill.pause { background: var(--pause-soft); color: var(--tx2); border-color: var(--line); }
+    .vm-pill i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    .thread {
+      flex: 1;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      overflow-y: auto;
+    }
+    .msg-u {
+      align-self: flex-end;
+      max-width: 84%;
+      background: var(--user-bubble);
+      border: 1px solid var(--user-bubble-line);
+      padding: 11px 15px;
+      border-radius: 14px 14px 4px 14px;
+      font-size: 14px;
+      color: var(--tx);
+    }
+    .msg-a {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      max-width: 94%;
+    }
+    .msg-a-body { font-size: 14px; color: var(--tx); line-height: 1.55; }
+    .msg-a-who { font-size: 12px; font-weight: 700; color: var(--tx2); margin-bottom: 3px; }
+    .msg-a-stamp { font: 400 11px var(--mono); color: var(--tx3); margin-top: 5px; }
+
+    .card-ui {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 14px 16px;
+      max-width: 480px;
+    }
+    .card-ui.warm {
+      background: var(--warm-card-bg);
+      border-color: var(--acc-line);
+    }
+    .card-ui-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .card-ui-title { font: 700 14px var(--hd); color: var(--tx); }
+    .card-ui-tag {
+      font: 500 11px var(--mono);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--raise);
+      border: 1px solid var(--line2);
+      color: var(--tx2);
+    }
+    .card-ui-cmd {
+      margin: 8px 0 12px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--con-bg);
+      border: 1px solid var(--line);
+      font: 400 12px var(--mono);
+      color: var(--con-tx);
+      overflow-x: auto;
+    }
+    .card-ui-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card-ui-status { margin-top: 10px; font: 500 12px var(--mono); color: var(--ok); }
+    .mask-inp {
+      width: 100%;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--line2);
+      background: var(--con-bg);
+      color: var(--con-tx);
+      padding: 0 10px;
+      font: 13px var(--mono);
+      margin: 8px 0 10px;
+    }
+
+    .composer-wrap { padding: 0 18px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .quick-prompts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .qp {
+      border: 1px solid var(--line);
+      background: var(--surf);
+      color: var(--tx2);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      transition: border-color .12s, color .12s;
+    }
+    .qp:hover { border-color: var(--acc-line); color: var(--acc); }
+    .composer {
+      padding: 8px 10px 8px 14px;
+      border-radius: 13px;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .composer input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-size: 13.5px;
+      color: var(--tx);
+    }
+    .composer input::placeholder { color: var(--tx3); }
+
+    /* Right Inspector */
+    .insp {
+      background: var(--bg2);
+      border-left: 1px solid var(--line);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .insp-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+    .insp-tab {
+      font: 500 11.5px var(--ui);
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      color: var(--tx3);
+    }
+    .insp-tab:hover { color: var(--tx); border-color: var(--line2); }
+    .insp-tab.on {
+      border-color: var(--acc-line);
+      background: var(--acc-soft);
+      color: var(--acc);
+      font-weight: 600;
+    }
+    .insp-box {
+      padding: 12px;
+      border-radius: 11px;
+      background: var(--surf);
+      border: 1px solid var(--line);
+    }
+    .insp-k {
+      font: 700 10.5px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--tx3);
+      margin-bottom: 5px;
+    }
+    .insp-v { font-size: 13.5px; font-weight: 600; color: var(--tx); }
+    .insp-s { font-size: 12px; color: var(--tx2); margin-top: 3px; }
+
+    /* Sections */
+    section.block { padding: 84px 0; border-top: 1px solid var(--line); }
+    .sec-head { max-width: 700px; margin-bottom: 40px; }
+    .sec-kicker {
+      font: 600 12px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--acc);
+      margin-bottom: 12px;
+    }
+    .sec-head h2 {
+      font-size: clamp(30px, 4vw, 44px);
+      line-height: 1.08;
+      margin-bottom: 14px;
+    }
+    .sec-head p { color: var(--tx2); font-size: 17px; }
+
+    /* Zero-trust diagram + Wire Inspector */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr 48px 1.25fr 48px 1fr;
+      align-items: stretch;
+    }
+    .arch-node {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: var(--r2);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .arch-node.center {
+      background: var(--center-node-bg);
+      border-color: var(--acc-line);
+    }
+    .arch-tag {
+      align-self: flex-start;
+      font: 600 11px var(--mono);
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--raise);
+      border: 1px solid var(--line2);
+      color: var(--tx2);
+    }
+    .arch-node.center .arch-tag {
+      background: var(--acc-soft);
+      border-color: var(--acc-line);
+      color: var(--acc);
+    }
+    .arch-node h3 { font-size: 20px; }
+    .arch-node p { font-size: 14.5px; color: var(--tx2); }
+    .arch-list {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font: 400 13px var(--mono);
+      color: var(--tx2);
+    }
+    .arch-list li::before { content: "> "; color: var(--acc); }
+    .arch-list.safe li::before { content: "+ "; color: var(--ok); }
+    .arch-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--tx3);
+      font: 500 11px var(--mono);
+      gap: 4px;
+    }
+
+    .wire-box {
+      margin-top: 22px;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 22px;
+    }
+    .wire-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .wire-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .wire-tab {
+      border: 1px solid var(--line);
+      background: var(--bg2);
+      color: var(--tx2);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font: 500 12px var(--mono);
+    }
+    .wire-tab.on { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-weight: 700; }
+    .wire-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .wire-col {
+      background: var(--con-bg);
+      color: var(--con-tx);
+      border-radius: 10px;
+      padding: 14px;
+      font: 400 12.5px var(--mono);
+      border: 1px solid var(--line);
+    }
+    .wire-col b {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #ff8f5a;
+      margin-bottom: 6px;
+    }
+    .wire-col.ok b { color: #4ade9b; }
+    .wire-col.err b { color: #ff6b6b; }
+
+    /* Capabilities 7-surface interactive tabs */
+    .tabs-wrap {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .tab-list { display: flex; flex-direction: column; gap: 6px; }
+    .tab-btn {
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background .15s, border-color .15s;
+    }
+    .tab-btn:hover { background: var(--surf); }
+    .tab-btn.on { background: var(--surf); border-color: var(--acc-line); }
+    .tab-btn b { font-family: var(--hd); font-size: 16px; color: var(--tx); }
+    .tab-btn span { font-size: 13.5px; color: var(--tx3); }
+    .tab-btn.on span { color: var(--tx2); }
+
+    .tab-panel {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: var(--r2);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .tab-panel h3 { font-size: 28px; margin-bottom: 8px; }
+    .tab-panel .tp-desc { color: var(--tx2); font-size: 16px; max-width: 600px; }
+    .tp-visual {
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .tab-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .fact {
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .fact-k { font: 600 11px var(--mono); color: var(--acc); text-transform: uppercase; margin-bottom: 6px; }
+    .fact-v { font-size: 14px; color: var(--tx); font-weight: 600; }
+
+    /* Mini Page Chart inside Capabilities */
+    .mini-bars {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      align-items: end;
+      height: 82px;
+      padding-top: 8px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 8px;
+    }
+    .mini-bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .mini-bar { width: 100%; max-width: 34px; background: var(--acc); border-radius: 4px 4px 0 0; }
+
+    /* Dedicated Cast Runtime & Stack Section */
+    .runtime-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .rt-card {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: var(--r2);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .rt-card h3 { font-size: 22px; }
+    .rt-card p { color: var(--tx2); font-size: 15px; }
+    .tool-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tool-chip {
+      font: 500 12.5px var(--mono);
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      color: var(--tx);
+    }
+    .rt-kv {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: auto;
+    }
+    .rt-kv-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg2);
+      border: 1px solid var(--line);
+    }
+    .rt-kv-item span { display: block; font: 600 11px var(--mono); color: var(--acc); text-transform: uppercase; }
+    .rt-kv-item b { font-size: 14px; color: var(--tx); }
+
+    /* Connections & Models */
+    .conn-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .conn-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cf-btn {
+      border: 1px solid var(--line);
+      background: var(--surf);
+      color: var(--tx2);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font: 500 12.5px var(--mono);
+    }
+    .cf-btn.on { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-weight: 700; }
+
+    .conn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .conn-card {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .conn-card[hidden] { display: none; }
+    .conn-card b { font-family: var(--hd); font-size: 16px; }
+    .conn-card code { font-size: 11.5px; color: var(--tx3); }
+    .conn-card span {
+      margin-top: 4px;
+      align-self: flex-start;
+      font: 500 11px var(--mono);
+      color: var(--ok);
+      background: var(--ok-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .providers {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--bg2);
+      border: 1px solid var(--line);
+    }
+    .providers-label {
+      font: 600 12px var(--mono);
+      color: var(--tx3);
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+    .prov-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      font-size: 13.5px;
+      color: var(--tx);
+    }
+
+    /* Install Block */
+    .install-box {
+      background: var(--install-bg);
+      border: 1px solid var(--line2);
+      border-radius: 20px;
+      padding: 36px;
+    }
+    .install-tabs { display: flex; gap: 6px; margin-top: 18px; flex-wrap: wrap; }
+    .cmd-bar {
+      margin: 14px 0 24px;
+      background: var(--con-bg);
+      border: 1px solid var(--line2);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      overflow-x: auto;
+    }
+    .cmd-bar code {
+      font-size: 13px;
+      color: var(--con-tx);
+      white-space: nowrap;
+    }
+    .cmd-bar .prompt { color: #ff8f5a; margin-right: 8px; }
+    .steps-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .step-card {
+      background: var(--step-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .step-num { font: 700 12px var(--mono); color: var(--acc); margin-bottom: 8px; }
+    .step-card h4 { font-size: 17px; margin-bottom: 6px; }
+    .step-card p { font-size: 14px; color: var(--tx2); }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 36px 0 88px;
+      color: var(--tx3);
+      font-size: 14px;
+    }
+    .foot-in {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .foot-links { display: flex; gap: 20px; }
+    .foot-links a:hover { color: var(--tx); }
+
+    @media (max-width: 1020px) {
+      .app-grid { grid-template-columns: 220px minmax(0, 1fr); }
+      .insp { display: none; }
+      .arch-grid, .runtime-grid, .wire-cols { grid-template-columns: 1fr; gap: 14px; }
+      .arch-arrow { transform: rotate(90deg); height: 28px; }
+      .tabs-wrap { grid-template-columns: 1fr; }
+      .conn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .app-grid { grid-template-columns: 1fr; }
+      .sb { border-right: 0; border-bottom: 1px solid var(--line); }
+      .tab-facts, .rt-kv { grid-template-columns: 1fr; }
+      .install-box { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+          <rect class="m-bg" width="28" height="28" rx="8"/>
+          <path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/>
+          <path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/>
+          <circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/>
+        </svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#workspace">Workspace</a>
+        <a href="#security">Zero-trust vault</a>
+        <a href="#surfaces">Capabilities</a>
+        <a href="#runtime">Cast runtime</a>
+        <a href="#connections">Connections</a>
+        <a href="#install">Install</a>
+      </nav>
+      <div class="nav-acts">
+        <a class="btn ghost" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" aria-label="View castbot source code on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" id="theme-toggle" aria-label="Toggle light and dark theme">
+          <svg id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="theme-lbl">Light</span>
+        </button>
+        <a class="btn pri" href="#install">Self-host</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <!-- Interactive Headline Option Picker (for design review) -->
+      <div class="hl-picker" role="region" aria-label="Alternate headline tester">
+        <span class="hl-picker-lbl">Headline options</span>
+        <button class="hl-chip on" type="button" data-hl="0">A. Ownership + Vault</button>
+        <button class="hl-chip" type="button" data-hl="1">B. Computers + Guardrails</button>
+        <button class="hl-chip" type="button" data-hl="2">C. Machine / No Keys</button>
+        <button class="hl-chip" type="button" data-hl="3">D. Delegate Safely</button>
+        <button class="hl-chip" type="button" data-hl="4">E. Personal Team</button>
+        <button class="hl-chip" type="button" data-hl="5">F. Calm Control Plane</button>
+        <div class="hl-angle" id="hl-angle"></div>
+      </div>
+    </div>
+
+    <section class="hero wrap" id="workspace">
+      <div class="eyebrow"><span class="dot"></span> Open-source, self-hosted control plane for Cast agents on DigitalOcean MicroVMs</div>
+      <h1 id="hero-h1"></h1>
+      <p class="lead" id="hero-lead"></p>
+      <div class="hero-cta">
+        <a class="btn pri lg" href="#install">Install on your host</a>
+        <a class="btn lg" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">View source on GitHub</a>
+      </div>
+      <div class="hero-meta">
+        <span>Open source on GitHub</span>
+        <span>Go + SQLite + htmx</span>
+        <span>Runs on a 512 MB host</span>
+        <span>MicroVMs pause when idle</span>
+      </div>
+
+      <!-- Interactive Workspace Preview (with Desktop / Phone mode + Live Composer + Clickable Inspector) -->
+      <div class="demo-frame" id="demo-frame">
+        <div class="demo-chrome">
+          <div class="chrome-dots"><i></i><i></i><i></i></div>
+          <div class="chrome-url" id="chrome-url">https://agents.example.dev/agents/atlas</div>
+          <div class="view-switch" role="group" aria-label="Preview viewport">
+            <button class="view-btn on" type="button" id="v-desk">Desktop</button>
+            <button class="view-btn" type="button" id="v-phone">Phone</button>
+          </div>
+        </div>
+        <div class="app-grid">
+          <aside class="sb">
+            <div class="sb-head">
+              <div class="brand" style="font-size:18px;">
+                <svg class="mark" style="width:24px;height:24px;" viewBox="0 0 28 28" aria-hidden="true">
+                  <rect class="m-bg" width="28" height="28" rx="8"/>
+                  <path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/>
+                  <path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/>
+                  <circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/>
+                </svg>
+                <span><b>cast</b><span>bot</span></span>
+              </div>
+              <button class="sb-plus" type="button" id="sb-new" title="Describe a new agent">+</button>
+            </div>
+            <div class="sb-search"><span>Search agents and chats</span><kbd>/</kbd></div>
+            <div class="sb-sec">Pinned</div>
+            <button class="ag-btn on" type="button" data-agent="atlas">
+              <span class="av coral">A<span class="st run"></span></span>
+              <span class="ag-meta">
+                <div class="ag-name">Atlas</div>
+                <div class="ag-sub">Docs helper · approval waiting</div>
+              </span>
+              <span class="ag-badge" id="sb-atlas-badge">1</span>
+            </button>
+            <button class="ag-btn" type="button" data-agent="ledger">
+              <span class="av amber">L<span class="st pause" id="sb-ledger-dot"></span></span>
+              <span class="ag-meta">
+                <div class="ag-name">Ledger</div>
+                <div class="ag-sub" id="sb-ledger-sub">Finance reports · Paused</div>
+              </span>
+            </button>
+            <div class="sb-sec">Agents</div>
+            <button class="ag-btn" type="button" data-agent="pip">
+              <span class="av mint">P<span class="st run"></span></span>
+              <span class="ag-meta">
+                <div class="ag-name">Pip</div>
+                <div class="ag-sub">Inbox triage · secret card</div>
+              </span>
+            </button>
+            <button class="ag-btn" type="button" data-agent="juniper">
+              <span class="av lilac">J<span class="st run"></span></span>
+              <span class="ag-meta">
+                <div class="ag-name">Juniper</div>
+                <div class="ag-sub">Repo maintainer · Computer</div>
+              </span>
+            </button>
+            <div class="sb-sec">Groups</div>
+            <button class="ag-btn" type="button" data-agent="crew">
+              <span class="av sky">R<span class="st run"></span></span>
+              <span class="ag-meta">
+                <div class="ag-name">Release crew</div>
+                <div class="ag-sub">@Atlas, @Juniper · delegation</div>
+              </span>
+            </button>
+            <div class="sb-foot">
+              <div class="user-av">AR</div>
+              <div>
+                <div style="font-weight:600;color:var(--tx);line-height:1.2;">Alex Rivera</div>
+                <div style="font-size:11.5px;color:var(--tx3);">Personal workspace</div>
+              </div>
+            </div>
+          </aside>
+
+          <div class="stage">
+            <div class="stage-top" id="stage-top"></div>
+            <div class="thread" id="stage-thread"></div>
+            <div class="composer-wrap">
+              <div class="quick-prompts">
+                <button class="qp" type="button" data-qp="Create a QA agent with Playwright and GitHub read access">Try: Describe a new agent</button>
+                <button class="qp" type="button" data-qp="Run a routine every Friday at 09:00 to summarize merged PRs">Try: Add a routine</button>
+              </div>
+              <form class="composer" id="demo-form">
+                <input type="text" id="demo-input" placeholder="Message Atlas" autocomplete="off">
+                <button class="btn pri sm" type="submit">Send</button>
+              </form>
+            </div>
+          </div>
+
+          <aside class="insp" id="stage-insp"></aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="security">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">Zero-trust vault · Open source</div>
+          <h2>Secrets stay on the control plane. Guests never see a token.</h2>
+          <p>
+            Every agent runs inside an isolated DigitalOcean MicroVM supervised by castlet.
+            Model keys and OAuth tokens stay encrypted on your host and never enter the VM environment, bundle, or chat transcript.
+            Because castbot is open source, you can audit every line of the proxy, allowlist, and approval hash check yourself.
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-node">
+            <span class="arch-tag">USER BROWSER</span>
+            <h3>Streaming UI</h3>
+            <p>Server-rendered HTML with htmx and Server-Sent Events. Close your laptop mid-run and the thread catches up when you come back.</p>
+            <ul class="arch-list">
+              <li>Email, password, optional 2FA</li>
+              <li>Masked secret-request cards</li>
+              <li>Live desktop takeover</li>
+              <li>Shareable agent Pages</li>
+            </ul>
+          </div>
+
+          <div class="arch-arrow" aria-hidden="true">
+            <span>HTTPS</span>
+            <span>&lt;--&gt;</span>
+          </div>
+
+          <div class="arch-node center">
+            <span class="arch-tag">CONTROL PLANE (512 MB)</span>
+            <h3>Go + SQLite + Vault</h3>
+            <p>Encrypts provider keys and OAuth tokens at rest. Validates every write against exact request hashes and allowlisted hosts.</p>
+            <ul class="arch-list safe">
+              <li>Injects GitHub, DO, Slack, Linear tokens</li>
+              <li>Proxies LLM provider keys per call</li>
+              <li>Enforces Ask / Auto / Deny policies</li>
+              <li>Rewrites leaked tokens from responses</li>
+            </ul>
+          </div>
+
+          <div class="arch-arrow" aria-hidden="true">
+            <span>PROXY</span>
+            <span>&lt;--&gt;</span>
+          </div>
+
+          <div class="arch-node">
+            <span class="arch-tag">AGENT MICROVM</span>
+            <h3>Cast Runtime + castlet</h3>
+            <p>One isolated machine per agent with git, ripgrep, Node.js, Go, gh, and doctl. Pauses automatically when idle and wakes on demand.</p>
+            <ul class="arch-list">
+              <li>Loopback-only egress forwarder</li>
+              <li>Per-boot placeholder credentials</li>
+              <li>Workspace survives pause and resume</li>
+              <li>Replace and roll back runtimes cleanly</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- New Interactive Wire Inspector -->
+        <div class="wire-box">
+          <div class="wire-top">
+            <div>
+              <strong style="font-family:var(--hd);font-size:16px;">Inspect what crosses the boundary</strong>
+              <span style="display:block;font-size:13px;color:var(--tx2);">Compare what the guest sends vs. what your control plane forwards upstream.</span>
+            </div>
+            <div class="wire-tabs">
+              <button class="wire-tab on" type="button" data-wire="gh">GitHub PR write</button>
+              <button class="wire-tab" type="button" data-wire="llm">Model API call</button>
+              <button class="wire-tab" type="button" data-wire="ssrf">Private IP attempt</button>
+            </div>
+          </div>
+          <div class="wire-cols" id="wire-cols"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="surfaces">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">Seven panels per agent</div>
+          <h2>Everything an agent needs, visible in one drawer.</h2>
+          <p>
+            Each chat stays uncluttered while the side panel gives you direct control over its machine,
+            secrets, approvals, routines, files, and live computer.
+          </p>
+        </div>
+
+        <div class="tabs-wrap">
+          <div class="tab-list" id="surface-tabs"></div>
+          <div class="tab-panel" id="surface-panel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dedicated Cast Runtime & MicroVM Section -->
+    <section class="block" id="runtime">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">Open source · Built on the Cast runtime</div>
+          <h2>Unmodified Cast agents on DigitalOcean MicroVMs.</h2>
+          <p>
+            castbot is open source and does not lock you into a proprietary agent loop. It is a thin, auditable Go control plane in front of the open
+            <a href="https://castagent.dev" target="_blank" rel="noreferrer" style="color:var(--acc);text-decoration:underline;">Cast runtime (castagent.dev)</a>,
+            talking to every agent cleanly through the <code>AgentHost</code> interface.
+          </p>
+        </div>
+
+        <div class="runtime-grid">
+          <div class="rt-card">
+            <span class="arch-tag" style="background:var(--acc-soft);border-color:var(--acc-line);color:var(--acc);">INSIDE EACH MICROVM</span>
+            <h3>Real developer environment, supervised by castlet</h3>
+            <p>
+              Every agent boots from a signed shared runtime image containing <code>castlet</code>, the unmodified Cast runtime, and everyday engineering tools.
+              Packages installed into <code>/app/.local</code> persist across pause and resume.
+            </p>
+            <div class="tool-chips">
+              <span class="tool-chip">Cast runtime</span>
+              <span class="tool-chip">castlet (127.0.0.1:8090)</span>
+              <span class="tool-chip">git</span>
+              <span class="tool-chip">ripgrep</span>
+              <span class="tool-chip">Node.js</span>
+              <span class="tool-chip">Go</span>
+              <span class="tool-chip">gh</span>
+              <span class="tool-chip">doctl</span>
+              <span class="tool-chip">curl</span>
+              <span class="tool-chip">C compiler</span>
+            </div>
+            <div class="rt-kv">
+              <div class="rt-kv-item">
+                <span>Runtime upgrades</span>
+                <b>Replace machine copies memory &amp; files</b>
+              </div>
+              <div class="rt-kv-item">
+                <span>Instant recovery</span>
+                <b>Roll back to the previous image cleanly</b>
+              </div>
+            </div>
+          </div>
+
+          <div class="rt-card">
+            <span class="arch-tag">CONTROL PLANE STACK</span>
+            <h3>Small enough for a 512 MB host</h3>
+            <p>
+              No Kubernetes cluster, no heavy JavaScript build pipeline, and no external database to babysit.
+              castbot compiles to a single Go server backed by SQLite in WAL mode, serving strict-CSP HTML over htmx and SSE.
+            </p>
+            <div class="rt-kv" style="margin-top:4px;">
+              <div class="rt-kv-item">
+                <span>Server &amp; supervisor</span>
+                <b>Go binary + castlet</b>
+              </div>
+              <div class="rt-kv-item">
+                <span>Storage</span>
+                <b>SQLite (WAL mode)</b>
+              </div>
+              <div class="rt-kv-item">
+                <span>Frontend</span>
+                <b>htmx + SSE streaming</b>
+              </div>
+              <div class="rt-kv-item">
+                <span>Multi-user tenancy</span>
+                <b>Isolated per user &amp; workspace</b>
+              </div>
+            </div>
+            <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13.5px;color:var(--tx2);">
+              <span>Signed releases and public runtime images on <a href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" style="color:var(--acc);font-weight:600;">GitHub</a>.</span>
+              <a href="https://castagent.dev" target="_blank" rel="noreferrer" style="color:var(--tx);text-decoration:underline;">castagent.dev</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="connections">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">Catalog connections and models</div>
+          <h2>12 built-in connections. Bring your own model keys.</h2>
+          <p>
+            Connect a service once in Settings with OAuth or a scoped token. Set every tool to
+            Ask, Always allow, or Deny while tokens stay sealed on the control plane.
+          </p>
+        </div>
+
+        <div class="conn-bar">
+          <div class="conn-filters">
+            <button class="cf-btn on" type="button" data-cat="all">All (12)</button>
+            <button class="cf-btn" type="button" data-cat="eng">Engineering (4)</button>
+            <button class="cf-btn" type="button" data-cat="comm">Communication (4)</button>
+            <button class="cf-btn" type="button" data-cat="ops">Ops &amp; Research (4)</button>
+          </div>
+          <span style="font:500 12px var(--mono);color:var(--tx3);">New agents inherit enabled account connections</span>
+        </div>
+
+        <div class="conn-grid" id="conn-grid">
+          <div class="conn-card" data-cat="eng"><b>GitHub</b><code>api.github.com, github.com</code><span>OAuth / Git proxy</span></div>
+          <div class="conn-card" data-cat="eng"><b>DigitalOcean</b><code>mcp.digitalocean.com</code><span>Hosted MCP + SSH</span></div>
+          <div class="conn-card" data-cat="eng"><b>Linear</b><code>api.linear.app</code><span>OAuth / API key</span></div>
+          <div class="conn-card" data-cat="eng"><b>Sentry</b><code>sentry.io</code><span>OAuth / Token</span></div>
+          <div class="conn-card" data-cat="comm"><b>Google</b><code>gmail.googleapis.com</code><span>OAuth / IMAP</span></div>
+          <div class="conn-card" data-cat="comm"><b>Slack</b><code>slack.com</code><span>OAuth / Bot</span></div>
+          <div class="conn-card" data-cat="comm"><b>Notion</b><code>api.notion.com</code><span>OAuth / Key</span></div>
+          <div class="conn-card" data-cat="comm"><b>Telegram</b><code>api.telegram.org</code><span>Bot token</span></div>
+          <div class="conn-card" data-cat="ops"><b>Cloudflare</b><code>api.cloudflare.com</code><span>Scoped token</span></div>
+          <div class="conn-card" data-cat="ops"><b>Stripe</b><code>api.stripe.com</code><span>Restricted key</span></div>
+          <div class="conn-card" data-cat="ops"><b>Todoist</b><code>api.todoist.com</code><span>OAuth / Token</span></div>
+          <div class="conn-card" data-cat="ops"><b>Web Search</b><code>api.search.brave.com</code><span>Brave Search API</span></div>
+        </div>
+
+        <div class="providers">
+          <span class="providers-label">Proxied model providers</span>
+          <span class="prov-pill">Anthropic</span>
+          <span class="prov-pill">OpenAI</span>
+          <span class="prov-pill">Google Gemini</span>
+          <span class="prov-pill">OpenRouter</span>
+          <span class="prov-pill">DigitalOcean</span>
+          <span class="prov-pill">xAI</span>
+          <span class="prov-pill">OpenCode Go</span>
+          <span class="prov-pill">Ollama (keyless)</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="install">
+      <div class="wrap">
+        <div class="install-box">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+            <div>
+              <div class="sec-kicker">Open source · Self-hosted in minutes</div>
+              <h2 style="font-size:clamp(28px,3.8vw,40px);margin-bottom:10px;">One command on a fresh Linux host, or run from source.</h2>
+            </div>
+            <a class="btn" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">Browse source on GitHub</a>
+          </div>
+          <p style="color:var(--tx2);max-width:650px;">
+            Installs the open-source control plane, generates encrypted <code>0600</code> session and vault keys,
+            sets up automatic HTTPS when you provide a hostname, and creates your pinned CastBot assistant.
+          </p>
+
+          <div class="install-tabs">
+            <button class="wire-tab on" type="button" data-inst="interactive">Interactive host install</button>
+            <button class="wire-tab" type="button" data-inst="headless">Headless / CI env install</button>
+            <button class="wire-tab" type="button" data-inst="source">Build from source (Go)</button>
+          </div>
+
+          <div class="cmd-bar">
+            <code><span class="prompt">$</span><span id="install-cmd">curl -fsSL https://raw.githubusercontent.com/scott/castbot/main/scripts/install.sh | bash</span></code>
+            <button class="btn sm pri" type="button" id="copy-cmd">Copy</button>
+          </div>
+
+          <div class="steps-3">
+            <div class="step-card">
+              <div class="step-num">STEP 01</div>
+              <h4>Account and HTTPS</h4>
+              <p>Create your email and password with optional 2FA. Provide a hostname to configure reverse proxy TLS and verify <code>/login</code> automatically.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">STEP 02</div>
+              <h4>MicroVMs and models</h4>
+              <p>Attach a DigitalOcean API token for agent machines and save a model key in your vault. Neither value is ever printed.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">STEP 03</div>
+              <h4>Start with CastBot</h4>
+              <p>Your first agent arrives pinned with delegation enabled. Describe new agents in chat to spin up specialists whenever you need them.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div class="brand" style="font-size:18px;">
+        <svg class="mark" style="width:24px;height:24px;" viewBox="0 0 28 28" aria-hidden="true">
+          <rect class="m-bg" width="28" height="28" rx="8"/>
+          <path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/>
+          <path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/>
+          <circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/>
+        </svg>
+        <span><b>cast</b><span>bot</span></span>
+      </div>
+      <div>Open-source Go + SQLite + htmx control plane for <a href="https://castagent.dev" target="_blank" rel="noreferrer" style="color:var(--tx);text-decoration:underline;">Cast agents</a>.</div>
+      <div class="foot-links">
+        <a href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" style="color:var(--acc);font-weight:600;">GitHub</a>
+        <a href="#workspace">Workspace</a>
+        <a href="#security">Vault</a>
+        <a href="#runtime">Cast runtime</a>
+        <a href="#connections">Connections</a>
+        <a href="#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      /* ---------- Theme Toggle (Dark / Light matching castbot.css tokens) ---------- */
+      var root = document.documentElement;
+      var themeBtn = document.getElementById("theme-toggle");
+      var themeIco = document.getElementById("theme-ico");
+      var themeLbl = document.getElementById("theme-lbl");
+
+      var sunSvg = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+      var moonSvg = '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>';
+
+      function applyTheme(mode) {
+        var isLight = mode === "light";
+        root.classList.toggle("light", isLight);
+        themeIco.innerHTML = isLight ? moonSvg : sunSvg;
+        themeLbl.textContent = isLight ? "Dark" : "Light";
+        try { localStorage.setItem("castbot-site-theme", mode); } catch (e) {}
+      }
+
+      var saved = "dark";
+      try { saved = localStorage.getItem("castbot-site-theme") || "dark"; } catch (e) {}
+      applyTheme(saved);
+
+      themeBtn.addEventListener("click", function () {
+        applyTheme(root.classList.contains("light") ? "dark" : "light");
+      });
+
+      /* ---------- Alternate Value-Prop Headlines ---------- */
+      var headlines = [
+        {
+          h1: "Own your agents. <em>Keep your keys.</em>",
+          lead: "An open-source, self-hosted workspace where every Cast agent runs in its own DigitalOcean MicroVM, asks before risky writes, and never sees your API keys or OAuth tokens.",
+          angle: "Angle A: Ownership + zero-trust control (concise two-beat value proposition)."
+        },
+        {
+          h1: "AI agents with real computers, <em>and real guardrails.</em>",
+          lead: "Open-source control plane for isolated Cast agents. Give every agent a MicroVM that pauses when idle, approve mutating calls on inline cards, and proxy every secret through your host.",
+          angle: "Angle B: Balances full computer capability with explicit human safety gates."
+        },
+        {
+          h1: "Every agent gets a machine. <em>None get your keys.</em>",
+          lead: "An open-source, self-hosted control plane for Cast agents on DigitalOcean MicroVMs. Streaming chat, hash-verified approvals, scheduled routines, and zero secrets inside the VM.",
+          angle: "Angle C: Sharpens Option 1's original headline by adding the vault security hook."
+        },
+        {
+          h1: "Delegate real work <em>without handing over the keys.</em>",
+          lead: "Run open-source Cast agents on dedicated MicroVMs that pause between tasks. Built-in approvals, live computer takeover, shareable Pages, and a host-side vault that seals every credential.",
+          angle: "Angle D: Outcome-oriented, focusing on delegating actual production tasks safely."
+        },
+        {
+          h1: "Your personal team of <em>isolated agents.</em>",
+          lead: "Open-source and self-hosted. Chat with specialist Cast agents from desktop or phone, wake them on scheduled routines, step into their live computer when needed, and keep keys encrypted on your host.",
+          angle: "Angle E: Human-centered framing around keeping a sidebar of trusted specialists."
+        },
+        {
+          h1: "The calm control plane for <em>autonomous agents.</em>",
+          lead: "One open-source Go binary, one SQLite database, and a dedicated MicroVM for every Cast agent. Streaming threads, scheduled routines, and 12 proxied connections on your own 512 MB host.",
+          angle: "Angle F: Craft and self-hosted architectural simplicity."
+        }
+      ];
+
+      function setHeadline(idx) {
+        var h = headlines[idx];
+        document.getElementById("hero-h1").innerHTML = h.h1;
+        document.getElementById("hero-lead").textContent = h.lead;
+        document.getElementById("hl-angle").textContent = h.angle;
+        document.querySelectorAll(".hl-chip").forEach(function (c) {
+          c.classList.toggle("on", Number(c.getAttribute("data-hl")) === idx);
+        });
+      }
+      document.querySelectorAll(".hl-chip").forEach(function (c) {
+        c.addEventListener("click", function () { setHeadline(Number(c.getAttribute("data-hl"))); });
+      });
+      setHeadline(0);
+
+      /* ---------- Interactive Workspace Preview ---------- */
+      var ledgerRunning = false;
+      var approvalState = "pending";
+      var secretSaved = false;
+      var computerGivenBack = false;
+      var extraMsgs = {};
+
+      var agents = {
+        atlas: {
+          name: "Atlas",
+          role: "Docs helper",
+          color: "coral",
+          letter: "A",
+          statusClass: "run",
+          statusText: "Running mkc1 · 1 vCPU / 2 GiB",
+          activeTab: "Approvals",
+          tabs: {
+            Agent: [
+              { k: "Model", v: "Claude Sonnet", s: "Key proxied from control plane" },
+              { k: "Delegation", v: "Allowed", s: "Can coordinate in Release crew" }
+            ],
+            Machine: [
+              { k: "MicroVM", v: "Running · mkc1", s: "1 vCPU / 2 GiB · pauses when idle" },
+              { k: "Runtime image", v: "castbot-runtime:0331d97", s: "Replace or roll back anytime" }
+            ],
+            Secrets: [
+              { k: "Vault grants", v: "GitHub, Web", s: "Guest never receives token values" }
+            ],
+            Approvals: [
+              { k: "Policy", v: "Auto (LLM judge)", s: "Reads run free, writes ask first" },
+              { k: "Waiting", v: "GitHub PR write", s: "Bound to single-use request hash" }
+            ],
+            Routines: [
+              { k: "Scheduled", v: "None active", s: "Add a cron prompt anytime" }
+            ],
+            Files: [
+              { k: "Workspace", v: "pricing.md, FAQ.md", s: "Preview text or download" }
+            ],
+            Computer: [
+              { k: "Desktop", v: "Standby", s: "Take over for login flows anytime" }
+            ]
+          }
+        },
+        ledger: {
+          name: "Ledger",
+          role: "Finance reports",
+          color: "amber",
+          letter: "L",
+          statusClass: "pause",
+          statusText: "Paused · wakes on next message",
+          activeTab: "Routines",
+          tabs: {
+            Agent: [
+              { k: "Model", v: "Claude Sonnet", s: "Key stays in host vault" },
+              { k: "Pages", v: "Trial results (shared)", s: "Link + workspace invite active" }
+            ],
+            Machine: [
+              { k: "MicroVM", v: "Paused · mkc2", s: "Workspace persists while sleeping" }
+            ],
+            Secrets: [
+              { k: "Vault grants", v: "Stripe (read), Notion", s: "Read-only scoped tokens" }
+            ],
+            Approvals: [
+              { k: "Policy", v: "Ask on writes", s: "Nothing waiting" }
+            ],
+            Routines: [
+              { k: "Weekly brief", v: "Mondays at 08:00", s: "Runs in its own routine thread" },
+              { k: "Last run", v: "Completed in 42s", s: "Published Trial results Page" }
+            ],
+            Files: [
+              { k: "Outputs", v: "trials-q4.csv", s: "Saved in agent workspace" }
+            ],
+            Computer: [
+              { k: "Desktop", v: "Paused with VM", s: "Wakes automatically on demand" }
+            ]
+          }
+        },
+        pip: {
+          name: "Pip",
+          role: "Inbox triage",
+          color: "mint",
+          letter: "P",
+          statusClass: "run",
+          statusText: "Running mkc4 · 1 vCPU / 2 GiB",
+          activeTab: "Secrets",
+          tabs: {
+            Agent: [{ k: "Role", v: "Inbox triage", s: "Reads Gmail, files Linear issues" }],
+            Machine: [{ k: "MicroVM", v: "Running · mkc4", s: "1 vCPU / 2 GiB" }],
+            Secrets: [
+              { k: "Vault grants", v: "Google, Slack", s: "Host injects OAuth tokens" },
+              { k: "Pending card", v: "LINEAR_API_KEY", s: "60-min masked input card" }
+            ],
+            Approvals: [{ k: "Policy", v: "Ask on writes", s: "Gmail read allowed" }],
+            Routines: [{ k: "Hourly triage", v: "Every 2 hours", s: "Summarizes urgent threads" }],
+            Files: [{ k: "Notes", v: "triage-notes.md", s: "Updated 4m ago" }],
+            Computer: [{ k: "Desktop", v: "Standby", s: "Ready for handoff" }]
+          }
+        },
+        juniper: {
+          name: "Juniper",
+          role: "Repo maintainer",
+          color: "lilac",
+          letter: "J",
+          statusClass: "run",
+          statusText: "Running mkc7 · 2 vCPU / 4 GiB",
+          activeTab: "Computer",
+          tabs: {
+            Agent: [{ k: "Role", v: "Repo maintainer", s: "Runs tests & manages releases" }],
+            Machine: [{ k: "MicroVM", v: "Running · mkc7", s: "2 vCPU / 4 GiB" }],
+            Secrets: [{ k: "Vault grants", v: "GitHub, DigitalOcean", s: "Zero credentials in guest" }],
+            Approvals: [{ k: "Policy", v: "Auto (LLM judge)", s: "Tests run free, pushes ask" }],
+            Routines: [{ k: "Nightly tests", v: "Daily at 03:00", s: "Posts failures to chat" }],
+            Files: [{ k: "Logs", v: "webhook-export.json", s: "Ready after SSO step" }],
+            Computer: [
+              { k: "Handoff", v: "Active in chat", s: "Sign in directly, never paste passwords" },
+              { k: "Control", v: "User has keyboard", s: "Click Give back when finished" }
+            ]
+          }
+        },
+        crew: {
+          name: "Release crew",
+          role: "Group · Atlas, Juniper",
+          color: "sky",
+          letter: "R",
+          statusClass: "run",
+          statusText: "2 agents active · delegation on",
+          activeTab: "Agent",
+          tabs: {
+            Agent: [
+              { k: "Members", v: "Atlas, Juniper", s: "Mention @Name to route replies" },
+              { k: "Delegation", v: "Enabled", s: "Agents hand work across threads" }
+            ],
+            Machine: [{ k: "Machines", v: "mkc1 + mkc7", s: "Each agent keeps its own VM" }],
+            Secrets: [{ k: "Isolation", v: "Per-agent grants", s: "Secrets never shared across VMs" }],
+            Approvals: [{ k: "Policy", v: "Independent", s: "Each agent enforces its own rules" }],
+            Routines: [{ k: "Release check", v: "Fridays at 14:00", s: "Coordinates changelog + tag" }],
+            Files: [{ k: "Artifacts", v: "release-notes-v0.14.md", s: "Created by Atlas" }],
+            Computer: [{ k: "Desktops", v: "Per member", s: "Open any member's computer" }]
+          }
+        }
+      };
+
+      var currentAgent = "atlas";
+      var currentInspTab = "Approvals";
+      var demoFrame = document.getElementById("demo-frame");
+
+      function renderInspector() {
+        var a = agents[currentAgent];
+        var tabNames = ["Agent", "Machine", "Secrets", "Approvals", "Routines", "Files", "Computer"];
+        var items = a.tabs[currentInspTab] || a.tabs[a.activeTab];
+        document.getElementById("stage-insp").innerHTML =
+          '<div style="font-weight:700;font-size:14px;">' + a.name + ' panel</div>' +
+          '<div class="insp-tabs">' +
+          tabNames.map(function (t) {
+            return '<button type="button" class="insp-tab' + (t === currentInspTab ? " on" : "") + '" data-itab="' + t + '">' + t + '</button>';
+          }).join("") +
+          '</div>' +
+          items.map(function (item) {
+            return '<div class="insp-box"><div class="insp-k">' + item.k + '</div><div class="insp-v">' + item.v + '</div><div class="insp-s">' + item.s + '</div></div>';
+          }).join("");
+
+        document.querySelectorAll("[data-itab]").forEach(function (b) {
+          b.onclick = function () {
+            currentInspTab = b.getAttribute("data-itab");
+            renderInspector();
+          };
+        });
+      }
+
+      function renderStage() {
+        var a = agents[currentAgent];
+        var stClass = (currentAgent === "ledger" && ledgerRunning) ? "run" : a.statusClass;
+        var stText = (currentAgent === "ledger" && ledgerRunning) ? "Running mkc2 · 1 vCPU / 2 GiB" : a.statusText;
+
+        document.getElementById("chrome-url").textContent = "https://agents.example.dev/agents/" + currentAgent;
+        document.getElementById("stage-top").innerHTML =
+          '<button class="phone-back" type="button" id="phone-back">&lt; Agents</button>' +
+          '<span class="av ' + a.color + '">' + a.letter + '</span>' +
+          '<div><div style="font-weight:700;font-size:15px;line-height:1.2;">' + a.name + '</div>' +
+          '<div style="font-size:12px;color:var(--tx3);">' + a.role + '</div></div>' +
+          '<span class="vm-pill ' + stClass + '" style="margin-left:auto;"><i></i>' + stText + '</span>';
+
+        document.getElementById("phone-back").onclick = function () {
+          demoFrame.classList.add("show-list");
+        };
+
+        document.getElementById("demo-input").placeholder = "Message " + a.name;
+
+        var thread = document.getElementById("stage-thread");
+        var baseHTML = "";
+        if (currentAgent === "atlas") {
+          var apprFoot = approvalState === "pending"
+            ? '<div class="card-ui-acts"><button class="btn pri sm" type="button" id="act-allow">Allow once</button><button class="btn sm" type="button" id="act-deny">Deny</button></div>'
+            : '<div class="card-ui-status" style="color:' + (approvalState === "allowed" ? "var(--ok)" : "var(--err)") + ';">' +
+              (approvalState === "allowed" ? "Approved. Control plane injected GitHub token and opened PR #412." : "Denied. Request blocked on the control plane.") +
+              '</div>';
+          baseHTML =
+            '<div class="msg-u">Update the FAQ in example-org/docs-bot with the new pricing tiers from pricing.md, then push a branch for review.</div>' +
+            '<div class="msg-a"><span class="av sm coral">A</span><div class="msg-a-body">On it. I read pricing.md and updated the FAQ draft with annual billing included. Ready to push the branch and open a pull request.<div class="msg-a-stamp">5:49 PM</div></div></div>' +
+            '<div class="card-ui warm"><div class="card-ui-hd"><span class="card-ui-title">Approval required: GitHub write</span><span class="card-ui-tag">hash verified</span></div>' +
+            '<p style="font-size:13px;color:var(--tx2);">Atlas wants to push branch docs/pricing-tiers and open a PR on example-org/docs-bot.</p>' +
+            '<div class="card-ui-cmd">POST /repos/example-org/docs-bot/pulls  {"head":"docs/pricing-tiers","base":"main"}</div>' +
+            apprFoot + '</div>';
+        } else if (currentAgent === "ledger") {
+          baseHTML =
+            '<div class="card-ui"><div class="card-ui-hd"><span class="card-ui-title">Routine prompt, sent by castbot</span><span class="card-ui-tag">Mon 08:00</span></div>' +
+            '<p style="font-size:13.5px;color:var(--tx2);">Compile last week\'s trial metrics and publish an updated Page for the team.</p></div>' +
+            '<div class="msg-a"><span class="av sm amber">L</span><div class="msg-a-body">Finished processing 12 completed trials. I generated an interactive Page with a 7-day / 30-day filter and site breakdown.<div class="msg-a-stamp">8:01 AM · Machine paused after idle</div></div></div>' +
+            '<div class="card-ui"><div class="card-ui-hd"><span class="card-ui-title">Trial results</span><span class="card-ui-tag">Shared Page</span></div>' +
+            '<p style="font-size:13px;color:var(--tx2);margin-bottom:10px;">Interactive chart and table generated by Ledger. Shareable by link or workspace invite.</p>' +
+            '<div class="card-ui-acts">' +
+            (ledgerRunning
+              ? '<span style="font:600 12px var(--mono);color:var(--ok);">Machine awake and ready for follow-ups</span>'
+              : '<button class="btn pri sm" type="button" id="act-wake">Wake Ledger\'s MicroVM</button>') +
+            '</div></div>';
+        } else if (currentAgent === "pip") {
+          baseHTML =
+            '<div class="msg-u">Check unread support emails and file bugs in Linear for anything reproducible.</div>' +
+            '<div class="msg-a"><span class="av sm mint">P</span><div class="msg-a-body">I found 2 reproducible bugs in Gmail. I need a Linear connection token to file them.<div class="msg-a-stamp">9:14 AM</div></div></div>' +
+            '<div class="card-ui warm"><div class="card-ui-hd"><span class="card-ui-title">Secret requested: Linear</span><span class="card-ui-tag">masked card</span></div>' +
+            '<p style="font-size:13px;color:var(--tx2);">Your key is encrypted in the control plane vault. Pip receives a capability grant and never sees the value.</p>' +
+            (secretSaved
+              ? '<div class="card-ui-status">Saved to vault. Pip resumed filing 2 Linear issues.</div>'
+              : '<input class="mask-inp" type="password" value="lin_api_demo_masked_value" aria-label="Linear token">' +
+                '<div class="card-ui-acts"><button class="btn pri sm" type="button" id="act-save-secret">Save to vault</button></div>') +
+            '</div>';
+        } else if (currentAgent === "juniper") {
+          baseHTML =
+            '<div class="msg-u">Log into the staging vendor portal and export the webhook logs.</div>' +
+            '<div class="msg-a"><span class="av sm lilac">J</span><div class="msg-a-body">I reached the SSO login screen in the browser. Handing over the computer so you can sign in directly.<div class="msg-a-stamp">10:02 AM</div></div></div>' +
+            '<div class="card-ui warm"><div class="card-ui-hd"><span class="card-ui-title">The computer is yours</span><span class="card-ui-tag">Live desktop</span></div>' +
+            '<p style="font-size:13px;color:var(--tx2);margin-bottom:12px;">Finish the step, then give it back. Do not paste a password into the chat.</p>' +
+            (computerGivenBack
+              ? '<div class="card-ui-status">Control returned to Juniper. Exporting webhook logs now.</div>'
+              : '<div class="card-ui-acts"><button class="btn sm" type="button" id="act-open-pc">Open the computer</button><button class="btn pri sm" type="button" id="act-give-back">Give back</button></div>') +
+            '</div>';
+        } else {
+          baseHTML =
+            '<div class="msg-u">@Juniper cut the v0.14 tag once tests pass, then @Atlas draft the changelog.</div>' +
+            '<div class="msg-a"><span class="av sm lilac">J</span><div class="msg-a-body"><div class="msg-a-who">Juniper</div>All 142 tests green on mkc7. Tag v0.14.0 pushed after approval. Handing commit summary to @Atlas.<div class="msg-a-stamp">2:18 PM</div></div></div>' +
+            '<div class="msg-a"><span class="av sm coral">A</span><div class="msg-a-body"><div class="msg-a-who">Atlas</div>Got it from Juniper. Drafted release-notes-v0.14.md in my Files panel and queued the announcement.<div class="msg-a-stamp">2:19 PM</div></div></div>';
+        }
+
+        var extras = extraMsgs[currentAgent] || [];
+        thread.innerHTML = baseHTML + extras.join("");
+
+        if (currentAgent === "atlas" && approvalState === "pending") {
+          document.getElementById("act-allow").onclick = function () {
+            approvalState = "allowed";
+            document.getElementById("sb-atlas-badge").style.display = "none";
+            renderStage();
+          };
+          document.getElementById("act-deny").onclick = function () {
+            approvalState = "denied";
+            document.getElementById("sb-atlas-badge").style.display = "none";
+            renderStage();
+          };
+        }
+        var wakeBtn = document.getElementById("act-wake");
+        if (wakeBtn) {
+          wakeBtn.onclick = function () {
+            ledgerRunning = true;
+            document.getElementById("sb-ledger-dot").className = "st run";
+            document.getElementById("sb-ledger-sub").textContent = "Finance reports · Running";
+            renderStage();
+          };
+        }
+        var saveBtn = document.getElementById("act-save-secret");
+        if (saveBtn) saveBtn.onclick = function () { secretSaved = true; renderStage(); };
+        var gb = document.getElementById("act-give-back");
+        if (gb) gb.onclick = function () { computerGivenBack = true; renderStage(); };
+        var op = document.getElementById("act-open-pc");
+        if (op) op.onclick = function () { op.textContent = "Desktop stream open"; };
+
+        thread.scrollTop = thread.scrollHeight;
+        renderInspector();
+      }
+
+      document.querySelectorAll(".ag-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".ag-btn").forEach(function (b) { b.classList.remove("on"); });
+          btn.classList.add("on");
+          currentAgent = btn.getAttribute("data-agent");
+          currentInspTab = agents[currentAgent].activeTab;
+          demoFrame.classList.remove("show-list");
+          renderStage();
+        });
+      });
+
+      /* Desktop / Phone switcher */
+      document.getElementById("v-desk").onclick = function () {
+        this.classList.add("on");
+        document.getElementById("v-phone").classList.remove("on");
+        demoFrame.classList.remove("phone-mode", "show-list");
+      };
+      document.getElementById("v-phone").onclick = function () {
+        this.classList.add("on");
+        document.getElementById("v-desk").classList.remove("on");
+        demoFrame.classList.add("phone-mode");
+        demoFrame.classList.remove("show-list");
+      };
+
+      /* Live Composer + Quick Prompts */
+      function sendDemoMessage(text) {
+        var clean = text.trim();
+        if (!clean) return;
+        var a = agents[currentAgent];
+        if (!extraMsgs[currentAgent]) extraMsgs[currentAgent] = [];
+        var esc = clean.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        var reply = clean.toLowerCase().indexOf("create") !== -1
+          ? '<div class="card-ui warm"><div class="card-ui-hd"><span class="card-ui-title">Setup card: QA Runner</span><span class="card-ui-tag">Ready to boot</span></div><p style="font-size:13px;color:var(--tx2);">MicroVM: 1 vCPU / 2 GiB · Connection: GitHub (read only) · Model: Claude Sonnet. Click Create to save the agent and start its machine.</p></div>'
+          : (clean.toLowerCase().indexOf("routine") !== -1
+            ? '<div class="card-ui"><div class="card-ui-hd"><span class="card-ui-title">Routine saved: Fridays 09:00</span><span class="card-ui-tag">Cron active</span></div><p style="font-size:13px;color:var(--tx2);">castbot will wake ' + a.name + '\'s MicroVM every Friday at 09:00 and post the PR summary in its own thread.</p></div>'
+            : '<div class="msg-a"><span class="av sm ' + a.color + '">' + a.letter + '</span><div class="msg-a-body">Got it. Running that inside my isolated MicroVM now. If any write needs approval, a card will appear right here.<div class="msg-a-stamp">Just now · Streaming via SSE</div></div></div>');
+        extraMsgs[currentAgent].push('<div class="msg-u">' + esc + '</div>' + reply);
+        renderStage();
+      }
+
+      document.getElementById("demo-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var inp = document.getElementById("demo-input");
+        sendDemoMessage(inp.value);
+        inp.value = "";
+      });
+      document.querySelectorAll(".qp").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          sendDemoMessage(btn.getAttribute("data-qp"));
+        });
+      });
+      document.getElementById("sb-new").addEventListener("click", function () {
+        sendDemoMessage("Create a QA agent with Playwright and GitHub read access");
+      });
+
+      renderStage();
+
+      /* ---------- Interactive Wire Inspector ---------- */
+      var wires = {
+        gh: [
+          { cls: "", title: "1. Guest -> Loopback (127.0.0.1:8090)", body: "POST /egress/http\nprovider: github\npath: /repos/org/docs/pulls\nAuthorization: (none in guest)" },
+          { cls: "", title: "2. Control Plane Check", body: "sha256(method+path+body): 9f4a...c81e\nApproval card: APPROVED (single-use)\nVault lookup: GITHUB_CONNECTION" },
+          { cls: "ok", title: "3. Host -> api.github.com:443", body: "HTTPS 443 public IP verified\nAuthorization: Bearer gho_*** (injected)\nResponse scrubbed -> 201 Created" }
+        ],
+        llm: [
+          { cls: "", title: "1. Cast Runtime -> castlet", body: "X-Castbot-Model-Proxy: 1\nAuthorization: Bearer boot_placeholder_9a2f\n(real provider key never in VM)" },
+          { cls: "", title: "2. Control Plane Model Proxy", body: "Verified machine token + agent model\nRate & in-flight cap: OK\nInjected: CASTBOT_PROVIDER_KEY_ANTHROPIC" },
+          { cls: "ok", title: "3. Upstream -> SSE Thread", body: "Key & request body never logged\nTokens stream back to MicroVM\nBrowser catches up on reconnect" }
+        ],
+        ssrf: [
+          { cls: "", title: "1. Guest Request Attempt", body: "GET http://169.254.169.254/metadata/v1/\nor 302 redirect to evil.example" },
+          { cls: "err", title: "2. Allowlist & Resolver Guard", body: "Non-HTTPS / IP literal rejected\nPrivate, loopback, link-local blocked\nOff-allowlist redirects refused" },
+          { cls: "err", title: "3. Fixed Refusal Returned", body: "HTTP 403 Forbidden\n{\"error\":\"redirect_refused\"}\nUpstream dialed: false" }
+        ]
+      };
+      function renderWire(k) {
+        document.getElementById("wire-cols").innerHTML = wires[k].map(function (c) {
+          return '<div class="wire-col ' + c.cls + '"><b>' + c.title + '</b><pre style="margin:0;white-space:pre-wrap;">' + c.body + '</pre></div>';
+        }).join("");
+      }
+      document.querySelectorAll("[data-wire]").forEach(function (b) {
+        b.onclick = function () {
+          document.querySelectorAll("[data-wire]").forEach(function (x) { x.classList.remove("on"); });
+          b.classList.add("on");
+          renderWire(b.getAttribute("data-wire"));
+        };
+      });
+      renderWire("gh");
+
+      /* ---------- 7 Surfaces Interactive Explorer (with Visual Mini-Previews) ---------- */
+      var surfaces = [
+        {
+          title: "Dedicated MicroVMs",
+          short: "Pause when idle, wake on demand",
+          heading: "One chat, one isolated computer.",
+          body: "Every agent boots inside its own DigitalOcean MicroVM running the Cast runtime, git, ripgrep, Node.js, Go, gh, and doctl. Machines pause automatically when idle, then wake on your next message with workspace files intact.",
+          visual: '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;"><div><div style="font:600 11px var(--mono);color:var(--acc);text-transform:uppercase;">Machine lifecycle</div><b style="font-size:15px;">mkc1 · 1 vCPU / 2 GiB · castbot-runtime:0331d97</b><div style="font-size:13px;color:var(--tx2);">Packages in /app/.local persist across pause and resume.</div></div><span class="vm-pill run"><i></i>Auto-pause enabled</span></div>',
+          facts: [
+            { k: "Persistence", v: "Workspace survives pause and resume" },
+            { k: "Upgrades", v: "Replace runtime and copy memory cleanly" },
+            { k: "Safety net", v: "Roll back to the previous runtime image" }
+          ]
+        },
+        {
+          title: "Approvals and Auto policy",
+          short: "Exact-hash write gates + LLM judge",
+          heading: "Reads fly. Risky writes wait for you.",
+          body: "Set each connection tool to Ask, Always allow, or Deny, or enable Auto mode with an LLM risk judge. Every approval card binds to the exact hash of method, path, query, and body so a different request can never slip through.",
+          visual: '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font:500 12px var(--mono);"><div style="padding:10px;border-radius:9px;background:var(--surf);border:1px solid var(--ok-line);color:var(--ok);">git fetch -> READ (Auto)</div><div style="padding:10px;border-radius:9px;background:var(--surf);border:1px solid var(--acc-line);color:var(--acc);">bash -> AUTO LLM JUDGE</div><div style="padding:10px;border-radius:9px;background:var(--surf);border:1px solid var(--acc-line);color:var(--tx);">POST /pulls -> HASH CARD</div></div>',
+          facts: [
+            { k: "Binding", v: "Single-use hash of exact request args" },
+            { k: "Auto judge", v: "Evaluates ambiguous calls with your key" },
+            { k: "Window", v: "10-minute card expiry with audit trail" }
+          ]
+        },
+        {
+          title: "Vault and Connections",
+          short: "Zero tokens inside the guest",
+          heading: "Credentials stay on the host, always.",
+          body: "Store API keys and OAuth tokens in the encrypted SQLite vault. When an agent calls GitHub, DigitalOcean, Slack, or your model provider, castlet forwards through the control plane where the real token is attached and scrubbed from responses.",
+          visual: '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font:500 12.5px var(--mono);"><span>Guest sees: <code style="color:var(--tx2);">grant=github (0 secret bytes)</code></span><span style="color:var(--ok);">Control plane: CASTBOT_SECRETS_KEY (0600)</span></div>',
+          facts: [
+            { k: "Encryption", v: "Dedicated CASTBOT_SECRETS_KEY at rest" },
+            { k: "Secret cards", v: "Agents request keys via masked UI cards" },
+            { k: "Egress guard", v: "HTTPS 443 allowlist, no private IP dial" }
+          ]
+        },
+        {
+          title: "Routines",
+          short: "Scheduled prompts on the VM",
+          heading: "Work that runs while you sleep.",
+          body: "Attach cron schedules to any agent. When a routine fires, castbot wakes that agent's MicroVM, runs the prompt in its own thread, streams progress, and lets the machine pause once finished.",
+          visual: '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;"><div><div style="font:600 11px var(--mono);color:var(--acc);">0 8 * * 1 · MONDAY MORNING BRIEF</div><div style="font-size:14px;color:var(--tx);">Wake Ledger -> Pull metrics -> Publish Page -> Pause VM</div></div><span class="card-ui-tag">Own thread</span></div>',
+          facts: [
+            { k: "Isolation", v: "Runs in a dedicated routine thread" },
+            { k: "Lifecycle", v: "Auto-wakes paused machines on schedule" },
+            { k: "Visibility", v: "Full history and outputs waiting in chat" }
+          ]
+        },
+        {
+          title: "Live Computer",
+          short: "Human takeover for login flows",
+          heading: "Step into the screen, then hand it back.",
+          body: "When an agent hits a browser sign-in or human-only form inside its desktop environment, it drops a handoff card in chat. Open the live computer, finish the step directly without pasting a password into chat, and click Give back.",
+          visual: '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;"><div><b style="font-size:15px;">The computer is yours</b><div style="font-size:13px;color:var(--tx2);">Finish the step on the live desktop, then give it back. Never paste a password into chat.</div></div><div style="display:flex;gap:8px;"><span class="btn sm">Open the computer</span><span class="btn pri sm">Give back</span></div></div>',
+          facts: [
+            { k: "Zero password chat", v: "Sign in on desktop, never in transcripts" },
+            { k: "One-click handoff", v: "Take control and give it back cleanly" },
+            { k: "Built-in panel", v: "Streams directly inside the agent drawer" }
+          ]
+        },
+        {
+          title: "Agent Pages",
+          short: "Interactive reports you can share",
+          heading: "Turn agent outputs into live pages.",
+          body: "Agents can build clean, interactive pages with metrics, charts, range filters, and tables right inside castbot. View them inline from a chat card or share them via a link or workspace invite.",
+          visual: '<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><b style="font-size:14px;">Trial results · 12 finished</b><span style="font:500 11.5px var(--mono);color:var(--acc);">Share link active</span></div><div class="mini-bars"><div class="mini-bar-col"><div class="mini-bar" style="height:56%"></div></div><div class="mini-bar-col"><div class="mini-bar" style="height:26%"></div></div><div class="mini-bar-col"><div class="mini-bar" style="height:78%"></div></div><div class="mini-bar-col"><div class="mini-bar" style="height:44%"></div></div><div class="mini-bar-col"><div class="mini-bar" style="height:92%"></div></div></div><div style="display:flex;justify-content:space-between;font:400 11px var(--mono);color:var(--tx3);"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div></div>',
+          facts: [
+            { k: "Rich outputs", v: "Charts, tables, and interactive filters" },
+            { k: "Sharing", v: "Share via link or invited teammates" },
+            { k: "Editable", v: "Clean reader view with on-demand editing" }
+          ]
+        },
+        {
+          title: "Groups and Delegation",
+          short: "Multi-agent chats and teams",
+          heading: "Let specialists hand work to each other.",
+          body: "Put two or more agents in a group and target replies with @Name. Enable delegation so your main assistant CastBot can message specialist agents directly. Invite another person to the workspace while keeping each user's agents, secrets, and machines isolated.",
+          visual: '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;"><span class="av sm coral">C</span><b>CastBot</b><span style="color:var(--tx3);">delegated to</span><span class="av sm amber">A</span><b>@Atlas</b><span style="color:var(--tx3);">and</span><span class="av sm lilac">J</span><b>@Juniper</b></div>',
+          facts: [
+            { k: "First agent", v: "CastBot arrives pinned with delegation on" },
+            { k: "Groups", v: "Coordinate agents in shared threads" },
+            { k: "Tenant isolation", v: "Every row scoped by user and workspace" }
+          ]
+        }
+      ];
+
+      var activeSurface = 0;
+      function renderSurfaces() {
+        document.getElementById("surface-tabs").innerHTML = surfaces.map(function (s, i) {
+          return '<button class="tab-btn' + (i === activeSurface ? " on" : "") + '" type="button" data-idx="' + i + '">' +
+            '<b>' + s.title + '</b><span>' + s.short + '</span></button>';
+        }).join("");
+
+        var cur = surfaces[activeSurface];
+        document.getElementById("surface-panel").innerHTML =
+          '<div><div class="sec-kicker" style="margin-bottom:8px;">0' + (activeSurface + 1) + ' / 07</div>' +
+          '<h3>' + cur.heading + '</h3><p class="tp-desc">' + cur.body + '</p></div>' +
+          '<div class="tp-visual">' + cur.visual + '</div>' +
+          '<div class="tab-facts">' +
+          cur.facts.map(function (f) {
+            return '<div class="fact"><div class="fact-k">' + f.k + '</div><div class="fact-v">' + f.v + '</div></div>';
+          }).join("") + '</div>';
+
+        document.querySelectorAll("#surface-tabs .tab-btn").forEach(function (b) {
+          b.onclick = function () {
+            activeSurface = Number(b.getAttribute("data-idx"));
+            renderSurfaces();
+          };
+        });
+      }
+      renderSurfaces();
+
+      /* ---------- Connections Filter ---------- */
+      document.querySelectorAll("[data-cat]").forEach(function (btn) {
+        if (!btn.classList.contains("cf-btn")) return;
+        btn.addEventListener("click", function () {
+          var cat = btn.getAttribute("data-cat");
+          document.querySelectorAll(".cf-btn").forEach(function (b) { b.classList.remove("on"); });
+          btn.classList.add("on");
+          document.querySelectorAll("#conn-grid .conn-card").forEach(function (card) {
+            card.hidden = cat !== "all" && card.getAttribute("data-cat") !== cat;
+          });
+        });
+      });
+
+      /* ---------- Install Command Tabs & Copy ---------- */
+      var installCmds = {
+        interactive: "curl -fsSL https://raw.githubusercontent.com/scott/castbot/main/scripts/install.sh | bash",
+        headless: "CASTBOT_INSTALL_NONINTERACTIVE=1 CASTBOT_ADMIN_EMAIL=you@example.com CASTBOT_ADMIN_NAME=\"Your Name\" CASTBOT_ADMIN_PASSWORD=\"...\" bash install.sh",
+        source: "git clone https://github.com/scott/castbot.git && cd castbot && go run ./cmd/castbot"
+      };
+      document.querySelectorAll("[data-inst]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-inst]").forEach(function (b) { b.classList.remove("on"); });
+          btn.classList.add("on");
+          document.getElementById("install-cmd").textContent = installCmds[btn.getAttribute("data-inst")];
+        });
+      });
+
+      document.getElementById("copy-cmd").addEventListener("click", function () {
+        var btn = this;
+        var text = document.getElementById("install-cmd").textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(text);
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1800);
+      });
+    })();
+  </script>
+  <script src="../switcher.js"></script>
+</body>
+</html>

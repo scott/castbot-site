@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>castbot | Your personal team of isolated agents</title>
+  <meta name="description" content="Open-source, self-hosted control plane for Cast agents on DigitalOcean MicroVMs. Streaming chat, approval cards, scheduled routines, live computer takeover, and a host-side vault.">
+  <meta property="og:title" content="castbot | Your personal team of isolated agents">
+  <meta property="og:description" content="Open-source, self-hosted workspace for Cast agents on DigitalOcean MicroVMs. Keep model keys and OAuth tokens sealed on your control plane.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0d1214">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/demo.css">
+  <script src="scripts/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to content</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+          <rect class="m-bg" width="28" height="28" rx="8"/>
+          <path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/>
+          <path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/>
+          <circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/>
+        </svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#workspace">Workspace</a>
+        <a href="#security">Zero-trust vault</a>
+        <a href="#surfaces">Capabilities</a>
+        <a href="#runtime">Cast runtime</a>
+        <a href="#connections">Connections</a>
+        <a href="#install">Install</a>
+      </nav>
+      <div class="nav-acts">
+        <a class="btn ghost" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" aria-label="View castbot source code on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" id="theme-toggle" aria-label="Toggle light and dark theme">
+          <svg id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="theme-lbl">Light</span>
+        </button>
+        <a class="btn pri" href="#install">Self-host</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap" id="workspace">
+      <div class="eyebrow"><span class="dot"></span> Open-source, self-hosted control plane for Cast agents on DigitalOcean MicroVMs</div>
+      <h1>Your personal team of <em>isolated agents.</em></h1>
+      <p class="lead">
+        Open-source and self-hosted. Chat with specialist Cast agents from desktop or phone, wake them on scheduled routines,
+        step into their live computer when needed, and keep keys encrypted on your host.
+      </p>
+      <div class="hero-cta">
+        <a class="btn pri lg" href="#install">Install on your host</a>
+        <a class="btn lg" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">View source on GitHub</a>
+      </div>
+      <div class="hero-meta">
+        <span>Open source on GitHub</span>
+        <span>Go + SQLite + htmx</span>
+        <span>Runs on a 512 MB host</span>
+        <span>MicroVMs pause when idle</span>
+      </div>
+
+      <!-- Interactive Workspace Preview -->
+      <div class="demo-frame" id="demo-frame">
+        <div class="demo-chrome">
+          <div class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="chrome-url" id="chrome-url">https://agents.example.dev/agents/atlas</div>
+          <div class="view-switch" role="group" aria-label="Preview viewport">
+            <button class="view-btn on" type="button" id="v-desk">Desktop</button>
+            <button class="view-btn" type="button" id="v-phone">Phone</button>
+          </div>
+        </div>
+        <div class="app-grid">
+          <aside class="sb" aria-label="Agent sidebar preview">
+            <div class="sb-head">
+              <div class="brand brand-sm">
+                <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+                  <rect class="m-bg" width="28" height="28" rx="8"/>
+                  <path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/>
+                  <path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/>
+                  <circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/>
+                </svg>
+                <span><b>cast</b><span>bot</span></span>
+              </div>
+              <button class="sb-plus" type="button" id="sb-new" title="Describe a new agent" aria-label="Describe a new agent">+</button>
+            </div>
+            <div class="sb-search"><span>Search agents and chats</span><kbd>/</kbd></div>
+            <div class="sb-sec">Pinned</div>
+            <button class="ag-btn on" type="button" data-agent="atlas">
+              <span class="av coral">A<span class="st run"></span></span>
+              <span class="ag-meta">
+                <span class="ag-name">Atlas</span>
+                <span class="ag-sub">Docs helper · approval waiting</span>
+              </span>
+              <span class="ag-badge" id="sb-atlas-badge">1</span>
+            </button>
+            <button class="ag-btn" type="button" data-agent="ledger">
+              <span class="av amber">L<span class="st pause" id="sb-ledger-dot"></span></span>
+              <span class="ag-meta">
+                <span class="ag-name">Ledger</span>
+                <span class="ag-sub" id="sb-ledger-sub">Finance reports · Paused</span>
+              </span>
+            </button>
+            <div class="sb-sec">Agents</div>
+            <button class="ag-btn" type="button" data-agent="pip">
+              <span class="av mint">P<span class="st run"></span></span>
+              <span class="ag-meta">
+                <span class="ag-name">Pip</span>
+                <span class="ag-sub">Inbox triage · secret card</span>
+              </span>
+            </button>
+            <button class="ag-btn" type="button" data-agent="juniper">
+              <span class="av lilac">J<span class="st run"></span></span>
+              <span class="ag-meta">
+                <span class="ag-name">Juniper</span>
+                <span class="ag-sub">Repo maintainer · Computer</span>
+              </span>
+            </button>
+            <div class="sb-sec">Groups</div>
+            <button class="ag-btn" type="button" data-agent="crew">
+              <span class="av sky">R<span class="st run"></span></span>
+              <span class="ag-meta">
+                <span class="ag-name">Release crew</span>
+                <span class="ag-sub">@Atlas, @Juniper · delegation</span>
+              </span>
+            </button>
+            <div class="sb-foot">
+              <div class="user-av">AR</div>
+              <div>
+                <div class="sb-user-name">Alex Rivera</div>
+                <div class="sb-user-sub">Personal workspace</div>
+              </div>
+            </div>
+          </aside>
+
+          <div class="stage">
+            <div class="stage-top" id="stage-top"></div>
+            <div class="thread" id="stage-thread"></div>
+            <div class="composer-wrap">
+              <div class="quick-prompts">
+                <button class="qp" type="button" data-qp="Create a QA agent with Playwright and GitHub read access">Try: Describe a new agent</button>
+                <button class="qp" type="button" data-qp="Run a routine every Friday at 09:00 to summarize merged PRs">Try: Add a routine</button>
+              </div>
+              <form class="composer" id="demo-form">
+                <input type="text" id="demo-input" placeholder="Message Atlas" autocomplete="off" aria-label="Message active agent">
+                <button class="btn pri sm" type="submit">Send</button>
+              </form>
+            </div>
+          </div>
+
+          <aside class="insp" id="stage-insp" aria-label="Agent inspector preview"></aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="security">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">Zero-trust vault · Open source</div>
+          <h2>Secrets stay on the control plane. Guests never see a token.</h2>
+          <p>
+            Every agent runs inside an isolated DigitalOcean MicroVM supervised by castlet.
+            Model keys and OAuth tokens stay encrypted on your host and never enter the VM environment, bundle, or chat transcript.
+            Because castbot is open source, you can audit every line of the proxy, allowlist, and approval hash check yourself.
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-node">
+            <span class="arch-tag">USER BROWSER</span>
+            <h3>Streaming UI</h3>
+            <p>Server-rendered HTML with htmx and Server-Sent Events. Close your laptop mid-run and the thread catches up when you come back.</p>
+            <ul class="arch-list">
+              <li>Email, password, optional 2FA</li>
+              <li>Masked secret-request cards</li>
+              <li>Live desktop takeover</li>
+              <li>Shareable agent Pages</li>
+            </ul>
+          </div>
+
+          <div class="arch-arrow" aria-hidden="true">
+            <span>HTTPS</span>
+            <span>&lt;--&gt;</span>
+          </div>
+
+          <div class="arch-node center">
+            <span class="arch-tag">CONTROL PLANE (512 MB)</span>
+            <h3>Go + SQLite + Vault</h3>
+            <p>Encrypts provider keys and OAuth tokens at rest. Validates every write against exact request hashes and allowlisted hosts.</p>
+            <ul class="arch-list safe">
+              <li>Injects GitHub, DO, Slack, Linear tokens</li>
+              <li>Proxies LLM provider keys per call</li>
+              <li>Enforces Ask / Auto / Deny policies</li>
+              <li>Rewrites leaked tokens from responses</li>
+            </ul>
+          </div>
+
+          <div class="arch-arrow" aria-hidden="true">
+            <span>PROXY</span>
+            <span>&lt;--&gt;</span>
+          </div>
+
+          <div class="arch-node">
+            <span class="arch-tag">AGENT MICROVM</span>
+            <h3>Cast Runtime + castlet</h3>
+            <p>One isolated machine per agent with git, ripgrep, Node.js, Go, gh, and doctl. Pauses automatically when idle and wakes on demand.</p>
+            <ul class="arch-list">
+              <li>Loopback-only egress forwarder</li>
+              <li>Per-boot placeholder credentials</li>
+              <li>Workspace survives pause and resume</li>
+              <li>Replace and roll back runtimes cleanly</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="wire-box">
+          <div class="wire-top">
+            <div>
+              <strong class="wire-title">Inspect what crosses the boundary</strong>
+              <span class="wire-sub">Compare what the guest sends vs. what your control plane forwards upstream.</span>
+            </div>
+            <div class="wire-tabs">
+              <button class="wire-tab on" type="button" data-wire="gh">GitHub PR write</button>
+              <button class="wire-tab" type="button" data-wire="llm">Model API call</button>
+              <button class="wire-tab" type="button" data-wire="ssrf">Private IP attempt</button>
+            </div>
+          </div>
+          <div class="wire-cols" id="wire-cols"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="surfaces">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">Seven panels per agent</div>
+          <h2>Everything an agent needs, visible in one drawer.</h2>
+          <p>
+            Each chat stays uncluttered while the side panel gives you direct control over its machine,
+            secrets, approvals, routines, files, and live computer.
+          </p>
+        </div>
+
+        <div class="tabs-wrap">
+          <div class="tab-list" id="surface-tabs"></div>
+          <div class="tab-panel" id="surface-panel"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="runtime">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">Open source · Built on the Cast runtime</div>
+          <h2>Unmodified Cast agents on DigitalOcean MicroVMs.</h2>
+          <p>
+            castbot is open source and does not lock you into a proprietary agent loop. It is a thin, auditable Go control plane in front of the open
+            <a class="inline-acc-link" href="https://castagent.dev" target="_blank" rel="noreferrer">Cast runtime (castagent.dev)</a>,
+            talking to every agent cleanly through the <code>AgentHost</code> interface.
+          </p>
+        </div>
+
+        <div class="runtime-grid">
+          <div class="rt-card">
+            <span class="arch-tag arch-tag-acc">INSIDE EACH MICROVM</span>
+            <h3>Real developer environment, supervised by castlet</h3>
+            <p>
+              Every agent boots from a signed shared runtime image containing <code>castlet</code>, the unmodified Cast runtime, and everyday engineering tools.
+              Packages installed into <code>/app/.local</code> persist across pause and resume.
+            </p>
+            <div class="tool-chips">
+              <span class="tool-chip">Cast runtime</span>
+              <span class="tool-chip">castlet (127.0.0.1:8090)</span>
+              <span class="tool-chip">git</span>
+              <span class="tool-chip">ripgrep</span>
+              <span class="tool-chip">Node.js</span>
+              <span class="tool-chip">Go</span>
+              <span class="tool-chip">gh</span>
+              <span class="tool-chip">doctl</span>
+              <span class="tool-chip">curl</span>
+              <span class="tool-chip">C compiler</span>
+            </div>
+            <div class="rt-kv">
+              <div class="rt-kv-item">
+                <span>Runtime upgrades</span>
+                <b>Replace machine copies memory &amp; files</b>
+              </div>
+              <div class="rt-kv-item">
+                <span>Instant recovery</span>
+                <b>Roll back to the previous image cleanly</b>
+              </div>
+            </div>
+          </div>
+
+          <div class="rt-card">
+            <span class="arch-tag">CONTROL PLANE STACK</span>
+            <h3>Small enough for a 512 MB host</h3>
+            <p>
+              No Kubernetes cluster, no heavy JavaScript build pipeline, and no external database to babysit.
+              castbot compiles to a single Go server backed by SQLite in WAL mode, serving strict-CSP HTML over htmx and SSE.
+            </p>
+            <div class="rt-kv rt-kv-top">
+              <div class="rt-kv-item">
+                <span>Server &amp; supervisor</span>
+                <b>Go binary + castlet</b>
+              </div>
+              <div class="rt-kv-item">
+                <span>Storage</span>
+                <b>SQLite (WAL mode)</b>
+              </div>
+              <div class="rt-kv-item">
+                <span>Frontend</span>
+                <b>htmx + SSE streaming</b>
+              </div>
+              <div class="rt-kv-item">
+                <span>Multi-user tenancy</span>
+                <b>Isolated per user &amp; workspace</b>
+              </div>
+            </div>
+            <div class="rt-foot">
+              <span>Signed releases and public runtime images on <a class="inline-acc-bold" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>.</span>
+              <a class="inline-tx-link" href="https://castagent.dev" target="_blank" rel="noreferrer">castagent.dev</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="connections">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">Catalog connections and models</div>
+          <h2>12 built-in connections. Bring your own model keys.</h2>
+          <p>
+            Connect a service once in Settings with OAuth or a scoped token. Set every tool to
+            Ask, Always allow, or Deny while tokens stay sealed on the control plane.
+          </p>
+        </div>
+
+        <div class="conn-bar">
+          <div class="conn-filters">
+            <button class="cf-btn on" type="button" data-cat="all">All (12)</button>
+            <button class="cf-btn" type="button" data-cat="eng">Engineering (4)</button>
+            <button class="cf-btn" type="button" data-cat="comm">Communication (4)</button>
+            <button class="cf-btn" type="button" data-cat="ops">Ops &amp; Research (4)</button>
+          </div>
+          <span class="conn-note">New agents inherit enabled account connections</span>
+        </div>
+
+        <div class="conn-grid" id="conn-grid">
+          <div class="conn-card" data-cat="eng"><b>GitHub</b><code>api.github.com, github.com</code><span>OAuth / Git proxy</span></div>
+          <div class="conn-card" data-cat="eng"><b>DigitalOcean</b><code>mcp.digitalocean.com</code><span>Hosted MCP + SSH</span></div>
+          <div class="conn-card" data-cat="eng"><b>Linear</b><code>api.linear.app</code><span>OAuth / API key</span></div>
+          <div class="conn-card" data-cat="eng"><b>Sentry</b><code>sentry.io</code><span>OAuth / Token</span></div>
+          <div class="conn-card" data-cat="comm"><b>Google</b><code>gmail.googleapis.com</code><span>OAuth / IMAP</span></div>
+          <div class="conn-card" data-cat="comm"><b>Slack</b><code>slack.com</code><span>OAuth / Bot</span></div>
+          <div class="conn-card" data-cat="comm"><b>Notion</b><code>api.notion.com</code><span>OAuth / Key</span></div>
+          <div class="conn-card" data-cat="comm"><b>Telegram</b><code>api.telegram.org</code><span>Bot token</span></div>
+          <div class="conn-card" data-cat="ops"><b>Cloudflare</b><code>api.cloudflare.com</code><span>Scoped token</span></div>
+          <div class="conn-card" data-cat="ops"><b>Stripe</b><code>api.stripe.com</code><span>Restricted key</span></div>
+          <div class="conn-card" data-cat="ops"><b>Todoist</b><code>api.todoist.com</code><span>OAuth / Token</span></div>
+          <div class="conn-card" data-cat="ops"><b>Web Search</b><code>api.search.brave.com</code><span>Brave Search API</span></div>
+        </div>
+
+        <div class="providers">
+          <span class="providers-label">Proxied model providers</span>
+          <span class="prov-pill">Anthropic</span>
+          <span class="prov-pill">OpenAI</span>
+          <span class="prov-pill">Google Gemini</span>
+          <span class="prov-pill">OpenRouter</span>
+          <span class="prov-pill">DigitalOcean</span>
+          <span class="prov-pill">xAI</span>
+          <span class="prov-pill">OpenCode Go</span>
+          <span class="prov-pill">Ollama (keyless)</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="install">
+      <div class="wrap">
+        <div class="install-box">
+          <div class="install-head">
+            <div>
+              <div class="sec-kicker">Open source · Self-hosted in minutes</div>
+              <h2 class="install-title">One command on a fresh Linux host, or run from source.</h2>
+            </div>
+            <a class="btn" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">Browse source on GitHub</a>
+          </div>
+          <p class="install-lead">
+            Installs the open-source control plane, generates encrypted <code>0600</code> session and vault keys,
+            sets up automatic HTTPS when you provide a hostname, and creates your pinned CastBot assistant.
+          </p>
+
+          <div class="install-tabs">
+            <button class="wire-tab on" type="button" data-inst="interactive">Interactive host install</button>
+            <button class="wire-tab" type="button" data-inst="headless">Headless / CI env install</button>
+            <button class="wire-tab" type="button" data-inst="source">Build from source (Go)</button>
+          </div>
+
+          <div class="cmd-bar">
+            <code><span class="prompt">$</span><span id="install-cmd">curl -fsSL https://raw.githubusercontent.com/scott/castbot/main/scripts/install.sh | bash</span></code>
+            <button class="btn sm pri" type="button" id="copy-cmd">Copy</button>
+          </div>
+
+          <div class="steps-3">
+            <div class="step-card">
+              <div class="step-num">STEP 01</div>
+              <h4>Account and HTTPS</h4>
+              <p>Create your email and password with optional 2FA. Provide a hostname to configure reverse proxy TLS and verify <code>/login</code> automatically.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">STEP 02</div>
+              <h4>MicroVMs and models</h4>
+              <p>Attach a DigitalOcean API token for agent machines and save a model key in your vault. Neither value is ever printed.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">STEP 03</div>
+              <h4>Start with CastBot</h4>
+              <p>Your first agent arrives pinned with delegation enabled. Describe new agents in chat to spin up specialists whenever you need them.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div class="brand brand-sm">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+          <rect class="m-bg" width="28" height="28" rx="8"/>
+          <path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/>
+          <path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/>
+          <circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/>
+        </svg>
+        <span><b>cast</b><span>bot</span></span>
+      </div>
+      <div>Open-source Go + SQLite + htmx control plane for <a class="inline-tx-link" href="https://castagent.dev" target="_blank" rel="noreferrer">Cast agents</a>.</div>
+      <div class="foot-links">
+        <a class="inline-acc-bold" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="#workspace">Workspace</a>
+        <a href="#security">Vault</a>
+        <a href="#runtime">Cast runtime</a>
+        <a href="#connections">Connections</a>
+        <a href="#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="scripts/site.js" defer></script>
+</body>
+</html>

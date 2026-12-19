@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en" data-proto="2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>castbot | A Quiet Room for Every Agent You Keep</title>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4f1;
+      --bg2: #efece7;
+      --surf: #ffffff;
+      --raise: #f3f0eb;
+      --line: #e2dcd3;
+      --line2: #cec5b8;
+      --tx: #1b2226;
+      --tx2: #4c5a61;
+      --tx3: #718087;
+      --acc: #e8662a;
+      --acc-ink: #ffffff;
+      --acc-soft: rgba(232, 102, 42, 0.1);
+      --acc-line: rgba(232, 102, 42, 0.42);
+      --ok: #138a55;
+      --ok-soft: rgba(19, 138, 85, 0.1);
+      --pause: #6d7a81;
+      --pause-soft: rgba(109, 122, 129, 0.12);
+      --con-bg: #161d20;
+      --con-tx: #dce9e2;
+      --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+      --ui: "Hanken Grotesk", system-ui, -apple-system, sans-serif;
+      --hd: "Bricolage Grotesque", "Hanken Grotesk", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font: 16.5px/1.65 var(--ui);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    h1, h2, h3, h4 { margin: 0; font-weight: 500; }
+    p { margin: 0; }
+    code, pre { font-family: var(--mono); }
+
+    .wrap {
+      width: min(1080px, calc(100% - 44px));
+      margin: 0 auto;
+    }
+
+    /* Brand */
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--hd);
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .brand .mark { width: 28px; height: 28px; flex: none; }
+    .brand b { font-weight: 750; }
+    .brand span { font-weight: 400; color: var(--tx2); }
+    .mark .m-bg { fill: var(--acc); }
+    .mark .m-line { fill: none; stroke: #ffffff; stroke-width: 2.4; stroke-linecap: round; }
+    .mark .m-dot { fill: #ffffff; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 244, 241, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 14.5px;
+      color: var(--tx2);
+    }
+    .nav-links a:hover { color: var(--tx); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line2);
+      background: var(--surf);
+      color: var(--tx);
+      font-size: 14.5px;
+      font-weight: 600;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    .btn:hover { background: var(--raise); border-color: var(--tx3); }
+    .btn.pri {
+      background: var(--tx);
+      border-color: var(--tx);
+      color: #ffffff;
+    }
+    .btn.pri:hover { background: #2d383e; }
+    .btn.warm {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: #ffffff;
+    }
+    .btn.warm:hover { background: #d65920; }
+    .btn.sm { height: 34px; padding: 0 14px; font-size: 13px; }
+
+    /* Editorial Hero */
+    .hero {
+      padding: 84px 0 80px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .kicker {
+      font: 500 12px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--acc);
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(44px, 5.4vw, 66px);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: var(--tx);
+      margin-bottom: 22px;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--acc);
+    }
+    .hero .lead {
+      font-size: 18px;
+      color: var(--tx2);
+      max-width: 500px;
+      margin-bottom: 30px;
+      line-height: 1.65;
+    }
+    .hero-acts {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .hero-note {
+      font: 400 13px var(--mono);
+      color: var(--tx3);
+      border-left: 2px solid var(--line2);
+      padding-left: 14px;
+      max-width: 440px;
+    }
+
+    /* Tactile Light-Mode Card Stack */
+    .desk {
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(60, 44, 24, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .desk-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 500 12px var(--mono);
+      color: var(--tx3);
+      padding: 0 4px;
+    }
+    .ag-card {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .ag-card.active {
+      border-color: var(--acc-line);
+      box-shadow: 0 8px 24px rgba(232, 102, 42, 0.08);
+    }
+    .av {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font: 700 16px var(--hd);
+      color: #1b2226;
+      flex: none;
+      position: relative;
+    }
+    .av.coral { background: #ffc09f; }
+    .av.amber { background: #ffe399; }
+    .av.mint { background: #aeead0; }
+    .av .dot {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--surf);
+    }
+    .dot.run { background: var(--ok); }
+    .dot.pause { background: var(--pause); }
+
+    .ag-info { flex: 1; min-width: 0; }
+    .ag-info b { display: block; font-size: 15px; font-weight: 700; color: var(--tx); line-height: 1.25; }
+    .ag-info span { font-size: 13px; color: var(--tx2); }
+    .pill {
+      font: 500 11.5px var(--mono);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill.run { background: var(--ok-soft); color: var(--ok); }
+    .pill.pause { background: var(--pause-soft); color: var(--pause); }
+    .pill.warm { background: var(--acc-soft); color: var(--acc); }
+
+    .desk-card {
+      background: var(--surf);
+      border: 1px solid var(--acc-line);
+      border-radius: 15px;
+      padding: 16px;
+    }
+    .desk-card-k {
+      font: 600 11px var(--mono);
+      text-transform: uppercase;
+      color: var(--acc);
+      margin-bottom: 6px;
+    }
+    .desk-card p { font-size: 14px; color: var(--tx2); margin-bottom: 12px; }
+    .desk-card-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    /* Chapters */
+    .chapter {
+      padding: 76px 0;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+    }
+    .chap-num {
+      font: 500 12.5px var(--mono);
+      color: var(--tx3);
+      padding-top: 8px;
+      position: sticky;
+      top: 90px;
+    }
+    .chap-num b {
+      display: block;
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 400;
+      color: var(--acc);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .chap-body h2 {
+      font-family: var(--serif);
+      font-size: clamp(32px, 4vw, 44px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      max-width: 680px;
+    }
+    .chap-body .intro {
+      font-size: 17.5px;
+      color: var(--tx2);
+      max-width: 660px;
+      margin-bottom: 32px;
+    }
+
+    /* Interactive Pause/Wake Lifecycle */
+    .life-card {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 26px;
+    }
+    .life-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+    .life-states {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .life-step {
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      transition: border-color .2s, background .2s;
+    }
+    .life-step.lit {
+      background: var(--surf);
+      border-color: var(--acc-line);
+      box-shadow: 0 6px 18px rgba(232, 102, 42, 0.08);
+    }
+    .life-step .t { font: 600 12px var(--mono); color: var(--acc); margin-bottom: 6px; }
+    .life-step b { display: block; font-size: 15px; margin-bottom: 4px; }
+    .life-step p { font-size: 13.5px; color: var(--tx2); }
+
+    /* Vault Split */
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .paper-box {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 26px;
+    }
+    .paper-box.tinted { background: var(--bg2); }
+    .paper-box h3 {
+      font-family: var(--hd);
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .paper-box p { font-size: 15px; color: var(--tx2); margin-bottom: 16px; }
+    .clean-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14.5px;
+    }
+    .clean-list li {
+      padding-left: 20px;
+      position: relative;
+      color: var(--tx);
+    }
+    .clean-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .clean-list.muted-dots li::before { background: var(--line2); }
+
+    /* Page & Computer Preview */
+    .page-mock {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 26px;
+    }
+    .page-mock-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .page-mock-head h4 {
+      font-family: var(--hd);
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .chart-bars {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      align-items: end;
+      height: 112px;
+      padding: 14px 10px 0;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .bar-fill { width: 100%; max-width: 34px; background: var(--acc); border-radius: 4px 4px 0 0; transition: height .25s ease; }
+    .bar-lbl { font: 500 11px var(--mono); color: var(--tx3); }
+
+    .range-pills { display: flex; gap: 6px; }
+    .range-btn {
+      font: 500 12px var(--mono);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line2);
+      background: var(--bg);
+      color: var(--tx2);
+    }
+    .range-btn.on { background: var(--tx); border-color: var(--tx); color: #fff; }
+
+    /* Ledger table for connections */
+    .conn-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .chip {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--tx);
+    }
+    .chip small {
+      font: 400 11.5px var(--mono);
+      color: var(--tx3);
+      margin-left: 6px;
+    }
+
+    /* Install */
+    .install-band {
+      margin: 24px 0 80px;
+      background: var(--con-bg);
+      color: #eef3f5;
+      border-radius: 24px;
+      padding: 48px;
+    }
+    .install-band h2 {
+      font-family: var(--serif);
+      font-size: clamp(32px, 4vw, 46px);
+      line-height: 1.08;
+      margin-bottom: 14px;
+    }
+    .install-band p { color: #a9b8be; max-width: 580px; margin-bottom: 24px; }
+    .code-row {
+      background: #0c1113;
+      border: 1px solid #2a373e;
+      border-radius: 12px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      overflow-x: auto;
+      margin-bottom: 22px;
+    }
+    .code-row code { font-size: 13.5px; color: var(--con-tx); white-space: nowrap; }
+    .install-notes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      font: 400 13px var(--mono);
+      color: #8fa1a9;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 32px 0 84px;
+      font-size: 14px;
+      color: var(--tx3);
+    }
+    .foot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding: 52px 0; }
+      .chapter { grid-template-columns: 1fr; gap: 18px; padding: 56px 0; }
+      .chap-num { position: static; }
+      .split-2, .life-states { grid-template-columns: 1fr; }
+      .install-band { padding: 28px; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+          <rect class="m-bg" width="28" height="28" rx="8"/>
+          <path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/>
+          <path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/>
+          <circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/>
+        </svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#machines">Machines</a>
+        <a href="#vault">Vault</a>
+        <a href="#work">Computer &amp; Pages</a>
+        <a href="#stack">Connections</a>
+        <a href="#install">Install</a>
+      </nav>
+      <a class="btn pri sm" href="#install">Self-host</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="kicker">Self-hosted agent workspace</div>
+        <h1>A quiet room for <em>every agent</em> you keep.</h1>
+        <p class="lead">
+          castbot is a calm web workspace for Cast agents running on DigitalOcean MicroVMs.
+          Sign in from your desk or phone, keep a sidebar of specialist agents, approve writes before they happen, and never hand a raw API key to a VM.
+        </p>
+        <div class="hero-acts">
+          <a class="btn pri" href="#install">Install on your host</a>
+          <a class="btn" href="#machines">Read how it works</a>
+        </div>
+        <p class="hero-note">
+          Built with Go, SQLite, and server-rendered htmx. Runs comfortably on a 512 MB control plane.
+        </p>
+      </div>
+
+      <div class="desk">
+        <div class="desk-top">
+          <span>PERSONAL WORKSPACE</span>
+          <span id="desk-summary">2 running · 1 paused</span>
+        </div>
+
+        <div class="ag-card active">
+          <div class="av coral">A<span class="dot run"></span></div>
+          <div class="ag-info">
+            <b>Atlas</b>
+            <span>Docs helper · waiting on 1 approval</span>
+          </div>
+          <span class="pill warm">Ask first</span>
+        </div>
+
+        <div class="ag-card">
+          <div class="av amber">L<span class="dot pause" id="w-ledger-dot"></span></div>
+          <div class="ag-info">
+            <b>Ledger</b>
+            <span id="w-ledger-sub">Finance reports · MicroVM paused</span>
+          </div>
+          <button class="btn sm" type="button" id="w-ledger-btn">Wake</button>
+        </div>
+
+        <div class="ag-card">
+          <div class="av mint">P<span class="dot run"></span></div>
+          <div class="ag-info">
+            <b>Pip</b>
+            <span>Inbox triage · Gmail &amp; Linear via vault</span>
+          </div>
+          <span class="pill run">Running</span>
+        </div>
+
+        <div class="desk-card">
+          <div class="desk-card-k">Atlas asks before writing</div>
+          <p id="w-appr-text">Push branch <code>docs/pricing-tiers</code> to <code>example-org/docs-bot</code> using your GitHub vault connection.</p>
+          <div class="desk-card-row" id="w-appr-row">
+            <span style="font:400 12px var(--mono);color:var(--tx3);">Token never enters MicroVM</span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn sm" type="button" id="w-deny">Deny</button>
+              <button class="btn warm sm" type="button" id="w-allow">Allow</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="machines">
+      <div class="chap-num"><b>01</b>One chat, one machine</div>
+      <div class="chap-body">
+        <h2>Each agent lives on its own MicroVM that sleeps when you step away.</h2>
+        <p class="intro">
+          Start a new agent simply by describing what you want in chat. castbot turns your description into a setup card, provisions an isolated DigitalOcean MicroVM running the Cast runtime, and pauses the machine automatically between tasks.
+        </p>
+
+        <div class="life-card">
+          <div class="life-top">
+            <div>
+              <strong style="font-family:var(--hd);font-size:17px;">MicroVM lifecycle</strong>
+              <span style="display:block;font-size:13.5px;color:var(--tx2);">Click through how an agent machine behaves over a day.</span>
+            </div>
+            <div class="range-pills">
+              <button class="range-btn on" type="button" data-life="0">Idle</button>
+              <button class="range-btn" type="button" data-life="1">Streaming</button>
+              <button class="range-btn" type="button" data-life="2">Upgrade</button>
+            </div>
+          </div>
+          <div class="life-states">
+            <div class="life-step lit" id="life-0">
+              <div class="t">PAUSED</div>
+              <b>Zero idle clutter</b>
+              <p>Files and packages in /app/.local stay intact while the MicroVM sleeps between conversations.</p>
+            </div>
+            <div class="life-step" id="life-1">
+              <div class="t">RUNNING</div>
+              <b>Resilient streaming</b>
+              <p>Close your laptop mid-reply. Work continues on the machine and the thread catches up when you return.</p>
+            </div>
+            <div class="life-step" id="life-2">
+              <div class="t">REPLACE OR ROLL BACK</div>
+              <b>Fresh runtime, same memory</b>
+              <p>Replace a machine to move to a newer runtime image. castbot migrates memory and workspace files cleanly.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="vault">
+      <div class="chap-num"><b>02</b>Zero-trust vault</div>
+      <div class="chap-body">
+        <h2>Keep your API keys and OAuth tokens off the agent's machine.</h2>
+        <p class="intro">
+          Most agent runners export your keys into the container environment where any shell command can print them. castbot keeps every provider key and service token encrypted on the control plane and injects them only when proxying an allowlisted request.
+        </p>
+
+        <div class="split-2">
+          <div class="paper-box">
+            <h3>On your control plane</h3>
+            <p>Encrypted in SQLite using your host-only <code>CASTBOT_SECRETS_KEY</code>.</p>
+            <ul class="clean-list">
+              <li>Model keys for Anthropic, OpenAI, Gemini, OpenRouter, DigitalOcean, xAI, and OpenCode Go</li>
+              <li>OAuth and API tokens for all 12 built-in connections</li>
+              <li>Exact-hash approval checks on every mutating call</li>
+              <li>Auto mode LLM risk judge for ambiguous shell actions</li>
+              <li>Response scrubbing if an upstream echoes a token</li>
+            </ul>
+          </div>
+          <div class="paper-box tinted">
+            <h3>Inside the agent's MicroVM</h3>
+            <p>A clean coding environment with no real secrets anywhere on disk or in env.</p>
+            <ul class="clean-list muted-dots">
+              <li>Cast runtime + castlet loopback supervisor</li>
+              <li>git, curl, ripgrep, Node.js, Go, gh, doctl, and compiler</li>
+              <li>Per-boot placeholder tokens instead of real model keys</li>
+              <li>Can ask for a missing key via a masked card in chat</li>
+              <li>Cannot dial private IPs or bypass host allowlists</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="work">
+      <div class="chap-num"><b>03</b>Human in the loop</div>
+      <div class="chap-body">
+        <h2>Take the keyboard when needed, and read finished work as a clean Page.</h2>
+        <p class="intro">
+          When an agent hits a sign-in flow, open its live Computer right in the drawer, sign in yourself without pasting a password into chat, and click Give back. When an agent finishes an analysis, it can publish an interactive Page you can share with a link.
+        </p>
+
+        <div class="split-2">
+          <div class="page-mock">
+            <div class="page-mock-head">
+              <div>
+                <div class="kicker" style="margin-bottom:4px;">Agent-generated Page</div>
+                <h4>Trial results</h4>
+              </div>
+              <div class="range-pills">
+                <button class="range-btn on" type="button" id="r-7">7 days</button>
+                <button class="range-btn" type="button" id="r-30">30 days</button>
+              </div>
+            </div>
+            <div style="font-size:13.5px;color:var(--tx2);margin-bottom:10px;" id="page-sub">Week view shows 12 finished trials across active sites.</div>
+            <div class="chart-bars" id="page-bars">
+              <div class="bar-col"><div class="bar-fill" style="height:56%"></div><span class="bar-lbl">Mon</span></div>
+              <div class="bar-col"><div class="bar-fill" style="height:24%"></div><span class="bar-lbl">Tue</span></div>
+              <div class="bar-col"><div class="bar-fill" style="height:78%"></div><span class="bar-lbl">Wed</span></div>
+              <div class="bar-col"><div class="bar-fill" style="height:44%"></div><span class="bar-lbl">Thu</span></div>
+              <div class="bar-col"><div class="bar-fill" style="height:92%"></div><span class="bar-lbl">Fri</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font:400 12px var(--mono);color:var(--tx3);">
+              <span>Shareable via link or workspace invite</span>
+              <span style="color:var(--acc);">Open page</span>
+            </div>
+          </div>
+
+          <div class="paper-box" style="display:flex;flex-direction:column;justify-content:space-between;gap:18px;">
+            <div>
+              <div class="kicker" style="margin-bottom:8px;">Computer handoff + Routines + Groups</div>
+              <h3>Built for everyday rhythm, not demos.</h3>
+              <p style="margin-bottom:14px;">
+                Schedule routines on a cron so an agent wakes up, writes a brief in its own thread, and goes back to sleep. Open a group with two or more agents and mention <code>@Name</code>, or let CastBot delegate work across your roster.
+              </p>
+              <p style="margin-bottom:0;">
+                Invite another person into your workspace when you want to share a host. They keep their own agents, secrets, and machines. Everything works from your phone too.
+              </p>
+            </div>
+            <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:13.5px;color:var(--tx2);">
+              <strong style="color:var(--tx);display:block;margin-bottom:2px;">The computer is yours</strong>
+              Finish the login step on the live desktop, then click Give back. Never paste a password into chat.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="stack">
+      <div class="chap-num"><b>04</b>Connections</div>
+      <div class="chap-body">
+        <h2>Twelve catalog connections, configured once in Settings.</h2>
+        <p class="intro">
+          Connect a service once and choose per-tool levels: Ask, Always allow, or Deny. New agents inherit your account connections automatically without rebuilding any machine.
+        </p>
+        <div class="conn-wrap">
+          <span class="chip">GitHub <small>OAuth / git proxy</small></span>
+          <span class="chip">DigitalOcean <small>Hosted MCP</small></span>
+          <span class="chip">Google <small>Gmail &amp; API</small></span>
+          <span class="chip">Linear <small>Issues</small></span>
+          <span class="chip">Slack <small>Workspace</small></span>
+          <span class="chip">Notion <small>Docs</small></span>
+          <span class="chip">Cloudflare <small>Edge</small></span>
+          <span class="chip">Sentry <small>Errors</small></span>
+          <span class="chip">Stripe <small>Billing</small></span>
+          <span class="chip">Todoist <small>Tasks</small></span>
+          <span class="chip">Telegram <small>Bot</small></span>
+          <span class="chip">Web <small>Brave Search</small></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="install-band" id="install">
+      <div class="kicker" style="color:#ff8f5a;">Self-host castbot</div>
+      <h2>Install in one command on your own server.</h2>
+      <p>
+        Run the installer as root on a fresh Linux host. It writes 0600 keys, configures HTTPS if you give it a hostname, sets up your admin account with optional 2FA, and creates your first CastBot assistant.
+      </p>
+      <div class="code-row">
+        <code id="w-cmd">curl -fsSL https://raw.githubusercontent.com/scott/castbot/main/scripts/install.sh | bash</code>
+        <button class="btn warm sm" type="button" id="w-copy">Copy command</button>
+      </div>
+      <div class="install-notes">
+        <span>Go + SQLite (WAL) + htmx</span>
+        <span>Built for Cast runtime (castagent.dev)</span>
+        <span>Updates cleanly via deploy.sh</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <div class="brand" style="font-size:17px;">
+        <svg class="mark" style="width:22px;height:22px;" viewBox="0 0 28 28" aria-hidden="true">
+          <rect class="m-bg" width="28" height="28" rx="8"/>
+          <path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/>
+          <path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/>
+          <circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/>
+        </svg>
+        <span><b>cast</b><span>bot</span></span>
+      </div>
+      <div>Self-hosted control plane for Cast agents on DigitalOcean MicroVMs.</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var awake = false;
+      document.getElementById("w-ledger-btn").addEventListener("click", function () {
+        awake = !awake;
+        this.textContent = awake ? "Pause" : "Wake";
+        document.getElementById("w-ledger-dot").className = awake ? "dot run" : "dot pause";
+        document.getElementById("w-ledger-sub").textContent = awake ? "Finance reports · Running mkc2" : "Finance reports · MicroVM paused";
+        document.getElementById("desk-summary").textContent = awake ? "3 running · 0 paused" : "2 running · 1 paused";
+      });
+
+      document.getElementById("w-allow").addEventListener("click", function () {
+        document.getElementById("w-appr-row").innerHTML = '<span style="font:600 12.5px var(--mono);color:var(--ok);">Approved once. Branch pushed and PR opened via vault proxy.</span>';
+      });
+      document.getElementById("w-deny").addEventListener("click", function () {
+        document.getElementById("w-appr-row").innerHTML = '<span style="font:600 12.5px var(--mono);color:var(--tx3);">Denied. Request blocked on the control plane.</span>';
+      });
+
+      document.querySelectorAll("[data-life]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var idx = btn.getAttribute("data-life");
+          document.querySelectorAll("[data-life]").forEach(function (b) { b.classList.remove("on"); });
+          btn.classList.add("on");
+          [0, 1, 2].forEach(function (n) {
+            document.getElementById("life-" + n).classList.toggle("lit", String(n) === idx);
+          });
+        });
+      });
+
+      var bars7 = [56, 24, 78, 44, 92];
+      var bars30 = [68, 82, 54, 90, 74];
+      function setRange(is30) {
+        document.getElementById("r-7").classList.toggle("on", !is30);
+        document.getElementById("r-30").classList.toggle("on", is30);
+        document.getElementById("page-sub").textContent = is30
+          ? "30-day view shows 48 finished trials with steady upward throughput."
+          : "Week view shows 12 finished trials across active sites.";
+        var vals = is30 ? bars30 : bars7;
+        document.querySelectorAll("#page-bars .bar-fill").forEach(function (el, i) {
+          el.style.height = vals[i] + "%";
+        });
+      }
+      document.getElementById("r-7").onclick = function () { setRange(false); };
+      document.getElementById("r-30").onclick = function () { setRange(true); };
+
+      document.getElementById("w-copy").addEventListener("click", function () {
+        var btn = this;
+        if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("w-cmd").textContent);
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy command"; }, 1800);
+      });
+    })();
+  </script>
+  <script src="../switcher.js"></script>
+</body>
+</html>

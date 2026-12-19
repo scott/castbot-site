@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en" data-proto="3">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>castbot | Technical Specification &amp; Control Plane Architecture</title>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <style>
+    :root {
+      --bg: #f4f6f7;
+      --paper: #ffffff;
+      --ink: #0b1014;
+      --ink2: #415059;
+      --ink3: #6c7c86;
+      --grid: #cfd7dc;
+      --grid2: #aebbc3;
+      --sig: #ff5a1f;
+      --sig-soft: rgba(255, 90, 31, 0.09);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.1);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.09);
+      --con: #0d1317;
+      --hd: "Bricolage Grotesque", system-ui, sans-serif;
+      --ui: "Hanken Grotesk", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15.5px/1.6 var(--ui);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    h1, h2, h3, h4 { margin: 0; font-family: var(--hd); letter-spacing: -0.03em; }
+    p { margin: 0; }
+    code, pre { font-family: var(--mono); }
+
+    .frame {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      background: var(--paper);
+      border-left: 1px solid var(--grid);
+      border-right: 1px solid var(--grid);
+    }
+
+    /* Brand */
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--hd);
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .brand .mark { width: 26px; height: 26px; flex: none; }
+    .brand b { font-weight: 800; }
+    .brand span { font-weight: 400; color: var(--ink2); }
+    .mark .m-bg { fill: var(--sig); }
+    .mark .m-line { fill: none; stroke: #ffffff; stroke-width: 2.4; stroke-linecap: round; }
+    .mark .m-dot { fill: #ffffff; }
+
+    /* Top spec ribbon */
+    .ribbon {
+      background: var(--ink);
+      color: #c5d3da;
+      font: 500 11.5px var(--mono);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding: 9px 24px;
+      letter-spacing: 0.04em;
+    }
+    .ribbon b { color: #ffffff; }
+    .ribbon .lamp {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      margin-right: 7px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--grid);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 62px;
+      padding: 0 24px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font: 500 13px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink2);
+    }
+    .nav-links a:hover { color: var(--sig); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font: 600 13px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      transition: background .12s, color .12s;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn.solid { background: var(--ink); color: #ffffff; }
+    .btn.solid:hover { background: #1f2b33; }
+    .btn.sig { background: var(--sig); border-color: var(--sig); color: #ffffff; }
+    .btn.sig:hover { background: #e34b14; border-color: #e34b14; }
+    .btn.sm { height: 32px; padding: 0 12px; font-size: 11.5px; }
+
+    /* Hero Grid */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      border-bottom: 1px solid var(--grid);
+    }
+    .hero-l {
+      padding: 56px 36px 52px;
+      border-right: 1px solid var(--grid);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .tag-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 600 11.5px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sig);
+    }
+    .hero h1 {
+      font-size: clamp(38px, 4.8vw, 60px);
+      line-height: 1.01;
+      font-weight: 800;
+      margin: 14px 0 18px;
+    }
+    .hero .lead {
+      font-size: 17px;
+      color: var(--ink2);
+      max-width: 520px;
+    }
+    .hero-acts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--grid);
+      padding-top: 18px;
+      gap: 16px;
+    }
+    .stat-k { font: 500 11px var(--mono); color: var(--ink3); text-transform: uppercase; }
+    .stat-v { font: 700 20px var(--hd); color: var(--ink); margin-top: 2px; }
+
+    /* Interactive Egress Trace Simulator */
+    .hero-r {
+      background: var(--bg);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sim-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 600 11.5px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink2);
+    }
+    .sim-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .sim-tab {
+      text-align: left;
+      padding: 9px 11px;
+      background: var(--paper);
+      border: 1px solid var(--grid);
+      font: 600 12px var(--mono);
+      color: var(--ink2);
+      transition: border-color .12s, background .12s;
+    }
+    .sim-tab:hover { border-color: var(--ink); color: var(--ink); }
+    .sim-tab.on { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+
+    .trace-box {
+      background: var(--paper);
+      border: 1px solid var(--grid2);
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hop {
+      border-left: 2px solid var(--grid2);
+      padding: 2px 0 2px 12px;
+    }
+    .hop.ok { border-left-color: var(--ok); }
+    .hop.sig { border-left-color: var(--sig); }
+    .hop.err { border-left-color: var(--err); }
+    .hop-lbl {
+      font: 600 11px var(--mono);
+      text-transform: uppercase;
+      color: var(--ink3);
+    }
+    .hop.ok .hop-lbl { color: var(--ok); }
+    .hop.sig .hop-lbl { color: var(--sig); }
+    .hop.err .hop-lbl { color: var(--err); }
+    .hop-txt { font-size: 13.5px; color: var(--ink); margin-top: 2px; }
+    .hop-code {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: var(--con);
+      color: #cfe3d9;
+      font: 400 11.5px var(--mono);
+      overflow-x: auto;
+    }
+    .verdict {
+      margin-top: auto;
+      padding: 10px 12px;
+      font: 600 12px var(--mono);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .verdict.ok { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(5, 150, 105, 0.25); }
+    .verdict.sig { background: var(--sig-soft); color: var(--sig); border: 1px solid rgba(255, 90, 31, 0.25); }
+    .verdict.err { background: var(--err-soft); color: var(--err); border: 1px solid rgba(220, 38, 38, 0.25); }
+
+    /* Section Headers */
+    .band-head {
+      padding: 28px 36px;
+      border-bottom: 1px solid var(--grid);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg);
+    }
+    .band-head h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 800; }
+    .band-head span { font: 600 12px var(--mono); color: var(--sig); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* 6-cell Spec Grid */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--grid);
+    }
+    .spec-cell {
+      padding: 28px 28px 32px;
+      border-right: 1px solid var(--grid);
+      border-bottom: 1px solid var(--grid);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .spec-cell:nth-child(3n) { border-right: 0; }
+    .spec-cell:nth-child(n+4) { border-bottom: 0; }
+    .spec-id { font: 600 11.5px var(--mono); color: var(--sig); }
+    .spec-cell h3 { font-size: 20px; font-weight: 750; }
+    .spec-cell p { font-size: 14.5px; color: var(--ink2); }
+    .spec-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px dashed var(--grid);
+      font: 500 12px var(--mono);
+      color: var(--ink3);
+    }
+
+    /* Interactive Policy Matrix */
+    .policy-band {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      border-bottom: 1px solid var(--grid);
+    }
+    .policy-side {
+      padding: 32px;
+      border-right: 1px solid var(--grid);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pol-btn {
+      text-align: left;
+      padding: 12px 14px;
+      background: var(--paper);
+      border: 1px solid var(--grid);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 600 13px var(--mono);
+    }
+    .pol-btn.on { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+    .pol-btn.on small { color: #ff8f5a; }
+    .pol-btn small { font-weight: 500; color: var(--ink3); }
+
+    .policy-main { padding: 32px 36px; }
+    .pol-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      font-size: 14px;
+    }
+    .pol-table th, .pol-table td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--grid);
+    }
+    .pol-table th {
+      font: 600 11.5px var(--mono);
+      text-transform: uppercase;
+      color: var(--ink3);
+      background: var(--bg);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font: 600 11.5px var(--mono);
+      text-transform: uppercase;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.sig { background: var(--sig-soft); color: var(--sig); }
+    .badge.err { background: var(--err-soft); color: var(--err); }
+
+    /* Connections Datasheet Table */
+    .table-wrap { overflow-x: auto; border-bottom: 1px solid var(--grid); }
+    table.datasheet {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    table.datasheet th, table.datasheet td {
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--grid);
+      text-align: left;
+    }
+    table.datasheet th {
+      font: 600 11.5px var(--mono);
+      text-transform: uppercase;
+      color: var(--ink3);
+      background: var(--bg);
+    }
+    table.datasheet tr:last-child td { border-bottom: 0; }
+    table.datasheet td code { font-size: 12.5px; color: var(--ink2); }
+
+    /* Deploy Section */
+    .deploy {
+      padding: 44px 36px;
+      background: var(--con);
+      color: #eef3f5;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .deploy h2 { font-size: clamp(26px, 3.2vw, 36px); margin-bottom: 10px; }
+    .deploy p { color: #a9b8be; margin-bottom: 20px; }
+    .term {
+      background: #06090b;
+      border: 1px solid #27343b;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow-x: auto;
+    }
+    .term code { font-size: 13px; color: #cfe3d9; white-space: nowrap; }
+    .check-box {
+      border: 1px solid #27343b;
+      padding: 20px;
+      font: 400 13px var(--mono);
+      color: #b7c6cc;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .check-box div::before { content: "[OK] "; color: #34d399; font-weight: 600; }
+
+    footer {
+      padding: 22px 36px 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font: 500 12.5px var(--mono);
+      color: var(--ink3);
+    }
+
+    @media (max-width: 980px) {
+      .hero, .policy-band, .deploy { grid-template-columns: 1fr; }
+      .hero-l, .policy-side { border-right: 0; border-bottom: 1px solid var(--grid); }
+      .spec-grid { grid-template-columns: 1fr; }
+      .spec-cell { border-right: 0; border-bottom: 1px solid var(--grid) !important; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="ribbon">
+      <div><span class="lamp"></span><b>CASTBOT CONTROL PLANE</b> // GO + SQLITE WAL + HTMX + SSE</div>
+      <div><b>RUNTIME:</b> CASTAGENT.DEV ON DIGITALOCEAN MICROVMS</div>
+      <div><b>GUEST SECRETS:</b> 0 BYTES</div>
+    </div>
+
+    <header>
+      <a class="brand" href="#">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+          <rect class="m-bg" width="28" height="28" rx="8"/>
+          <path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/>
+          <path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/>
+          <circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/>
+        </svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#trace">Egress Trace</a>
+        <a href="#specs">Architecture</a>
+        <a href="#policy">Policy Engine</a>
+        <a href="#allowlist">Allowlist</a>
+        <a href="#deploy">Deploy</a>
+      </nav>
+      <a class="btn solid sm" href="#deploy">Install</a>
+    </header>
+
+    <section class="hero" id="trace">
+      <div class="hero-l">
+        <div>
+          <div class="tag-row">SPECIFICATION SHEET // V0.2026</div>
+          <h1>Isolated MicroVMs. Host-sealed credentials. Zero SPA bloat.</h1>
+          <p class="lead">
+            castbot is a single-binary Go control plane for Cast agents on DigitalOcean MicroVMs.
+            Every agent gets its own pausable machine, streaming chat, approval gates, scheduled routines,
+            live computer takeover, and a zero-trust vault proxy.
+          </p>
+        </div>
+
+        <div class="hero-acts">
+          <a class="btn sig" href="#deploy">Deploy on 512 MB host</a>
+          <a class="btn" href="#allowlist">Inspect host allowlist</a>
+        </div>
+
+        <div class="stat-strip">
+          <div>
+            <div class="stat-k">Control Plane</div>
+            <div class="stat-v">512 MB RAM</div>
+          </div>
+          <div>
+            <div class="stat-k">Catalog Services</div>
+            <div class="stat-v">12 Proxied</div>
+          </div>
+          <div>
+            <div class="stat-k">Model Providers</div>
+            <div class="stat-v">7 + Ollama</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-r">
+        <div class="sim-head">
+          <span>EGRESS &amp; VAULT TRACE SIMULATOR</span>
+          <span style="color:var(--sig);">LIVE FLOW</span>
+        </div>
+        <div class="sim-tabs">
+          <button class="sim-tab on" type="button" data-trace="pr">01. GitHub PR (Write)</button>
+          <button class="sim-tab" type="button" data-trace="llm">02. Model API Call</button>
+          <button class="sim-tab" type="button" data-trace="fetch">03. Git Fetch (Read)</button>
+          <button class="sim-tab" type="button" data-trace="ssrf">04. Private IP (Blocked)</button>
+        </div>
+        <div class="trace-box" id="trace-out"></div>
+      </div>
+    </section>
+
+    <div class="band-head" id="specs">
+      <h2>System Architecture</h2>
+      <span>06 CORE SUBSYSTEMS</span>
+    </div>
+    <section class="spec-grid">
+      <div class="spec-cell">
+        <div class="spec-id">SPEC 01 // COMPUTE</div>
+        <h3>One MicroVM per agent</h3>
+        <p>Each agent runs the unmodified Cast runtime inside its own DigitalOcean MicroVM with git, ripgrep, Node.js, Go, gh, doctl, and a compiler. Machines pause when idle and resume on the next message.</p>
+        <div class="spec-foot">Replace &amp; roll back images with memory migration</div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-id">SPEC 02 // STREAMING UI</div>
+        <h3>Server-rendered htmx + SSE</h3>
+        <p>No SPA build chain, strict CSP, and small client scripts. If your browser drops mid-run, work continues inside the MicroVM and the chat thread catches up automatically on reconnect.</p>
+        <div class="spec-foot">Desktop + 390 px phone layouts with zero sideways scroll</div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-id">SPEC 03 // SECRETS</div>
+        <h3>Encrypted vault + masked cards</h3>
+        <p>Tokens and model keys are encrypted at rest via CASTBOT_SECRETS_KEY. An agent can ask for a missing key via a masked card in chat. The value saves to the vault and never enters the guest.</p>
+        <div class="spec-foot">Response scrubbing rewrites any echoed upstream token</div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-id">SPEC 04 // INTERACTIVE</div>
+        <h3>Computer handoff &amp; Pages</h3>
+        <p>Take direct control of the agent's desktop for SSO or MFA steps without pasting passwords into chat, then click Give back. Agents can also publish interactive Pages with charts and share links.</p>
+        <div class="spec-foot">Built-in desktop stream + shareable Page tokens</div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-id">SPEC 05 // AUTOMATION</div>
+        <h3>Routines &amp; Delegation</h3>
+        <p>Attach cron schedules to any agent so its MicroVM wakes on time and runs in a dedicated thread. Open multi-agent groups with @Name mentions, or let CastBot delegate work across agents.</p>
+        <div class="spec-foot">CastBot ships pinned on new installs with delegation on</div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-id">SPEC 06 // TENANCY</div>
+        <h3>Scoped multi-user workspaces</h3>
+        <p>Invite another person into your workspace with email, password, and optional 2FA. Every database table is scoped by user_id and workspace_id so each person keeps isolated agents, secrets, and VMs.</p>
+        <div class="spec-foot">SQLite WAL mode + per-handler authorization tests</div>
+      </div>
+    </section>
+
+    <div class="band-head" id="policy">
+      <h2>Approval &amp; Risk Policy Engine</h2>
+      <span>EXACT-HASH WRITE GATES</span>
+    </div>
+    <section class="policy-band">
+      <div class="policy-side">
+        <div style="font:600 11.5px var(--mono);color:var(--ink3);margin-bottom:4px;">SELECT POLICY MODE</div>
+        <button class="pol-btn on" type="button" data-pol="ask">ASK <small>Default safe</small></button>
+        <button class="pol-btn" type="button" data-pol="auto">AUTO <small>LLM risk judge</small></button>
+        <button class="pol-btn" type="button" data-pol="allow">ALWAYS ALLOW <small>Trusted tools</small></button>
+        <button class="pol-btn" type="button" data-pol="deny">DENY <small>Hard block</small></button>
+      </div>
+      <div class="policy-main" id="pol-out"></div>
+    </section>
+
+    <div class="band-head" id="allowlist">
+      <h2>Connections &amp; Upstream Host Allowlist</h2>
+      <span>HTTPS 443 ONLY // NO USERINFO OR IP LITERALS</span>
+    </div>
+    <div class="table-wrap">
+      <table class="datasheet">
+        <thead>
+          <tr>
+            <th>Connection</th>
+            <th>Vault Identifier</th>
+            <th>Allowlisted Upstream Hosts</th>
+            <th>Auth Mechanism</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b>GitHub</b></td><td><code>GITHUB_CONNECTION</code></td><td><code>api.github.com, github.com</code></td><td>GitHub App OAuth / PAT</td></tr>
+          <tr><td><b>DigitalOcean</b></td><td><code>DIGITALOCEAN_CONNECTION</code></td><td><code>mcp.digitalocean.com, api.digitalocean.com</code></td><td>OAuth / Hosted MCP + Vault SSH</td></tr>
+          <tr><td><b>Google</b></td><td><code>GOOGLE_CONNECTION</code></td><td><code>gmail.googleapis.com, imap.gmail.com, smtp.gmail.com</code></td><td>OAuth / App Credentials</td></tr>
+          <tr><td><b>Linear</b></td><td><code>LINEAR_CONNECTION</code></td><td><code>api.linear.app</code></td><td>OAuth / API Key</td></tr>
+          <tr><td><b>Slack</b></td><td><code>SLACK_CONNECTION</code></td><td><code>slack.com</code></td><td>OAuth / Bot Token</td></tr>
+          <tr><td><b>Notion</b></td><td><code>NOTION_CONNECTION</code></td><td><code>api.notion.com</code></td><td>OAuth / Integration Token</td></tr>
+          <tr><td><b>Cloudflare</b></td><td><code>CLOUDFLARE_CONNECTION</code></td><td><code>api.cloudflare.com</code></td><td>Scoped API Token</td></tr>
+          <tr><td><b>Sentry</b></td><td><code>SENTRY_CONNECTION</code></td><td><code>sentry.io</code></td><td>OAuth / Auth Token</td></tr>
+          <tr><td><b>Stripe</b></td><td><code>STRIPE_CONNECTION</code></td><td><code>api.stripe.com</code></td><td>Restricted API Key</td></tr>
+          <tr><td><b>Todoist</b></td><td><code>TODOIST_CONNECTION</code></td><td><code>api.todoist.com</code></td><td>OAuth / API Token</td></tr>
+          <tr><td><b>Telegram</b></td><td><code>TELEGRAM_CONNECTION</code></td><td><code>api.telegram.org</code></td><td>Bot Token</td></tr>
+          <tr><td><b>Web</b></td><td><code>WEB_CONNECTION</code></td><td><code>api.search.brave.com</code></td><td>Brave Search API Key</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="deploy" id="deploy">
+      <div>
+        <div style="font:600 11.5px var(--mono);color:#ff8f5a;margin-bottom:10px;">ONE-LINE PROVISIONING</div>
+        <h2>Install castbot on a fresh Linux host.</h2>
+        <p>
+          Installs the control plane, generates distinct session and secrets keys in <code>/etc/castbot/castbot.env</code> (mode 0600), configures TLS if you provide a hostname, and creates your CastBot assistant.
+        </p>
+        <div class="term">
+          <code id="spec-cmd">curl -fsSL https://raw.githubusercontent.com/scott/castbot/main/scripts/install.sh | bash</code>
+          <button class="btn sig sm" type="button" id="spec-copy">Copy</button>
+        </div>
+      </div>
+      <div class="check-box">
+        <div>Supports interactive &amp; non-interactive env install</div>
+        <div>Verifies valid HTTPS certificate on /login</div>
+        <div>OpenRouter, DO, OpenAI, Anthropic, Gemini, xAI, Ollama</div>
+        <div>Subsequent deploys run via scripts/deploy.sh</div>
+      </div>
+    </section>
+
+    <footer>
+      <div>CASTBOT // CONTROL PLANE FOR CASTAGENT.DEV</div>
+      <div>GO + SQLITE + HTMX // DIGITALOCEAN MICROVMS</div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var traces = {
+        pr: {
+          hops: [
+            { cls: "", lbl: "01. GUEST MICROVM (127.0.0.1:8090)", txt: "Agent runs gh pr create. castlet forwards request to control plane with machine capability bearer (no GitHub token in guest).", code: "POST /egress/http  provider=github  path=/repos/org/docs/pulls" },
+            { cls: "sig", lbl: "02. CONTROL PLANE APPROVAL GATE", txt: "Mutating POST detected. Host hashes exact method, path, query, and body, then opens a 10-minute approval card in chat.", code: "sha256=9f4a...c81e  status=approval_required  single_use=true" },
+            { cls: "ok", lbl: "03. VAULT INJECTION & UPSTREAM", txt: "Owner clicks Allow. Host attaches GITHUB_CONNECTION from encrypted SQLite vault, dials public IP on api.github.com:443, scrubs response.", code: "201 Created  https://github.com/org/docs/pull/412" }
+          ],
+          vCls: "ok",
+          vText: "RESULT: FORWARDED AFTER HASH-VERIFIED APPROVAL (0 SECRETS IN VM)"
+        },
+        llm: {
+          hops: [
+            { cls: "", lbl: "01. CAST RUNTIME INSIDE MICROVM", txt: "Runtime sends inference request to castlet loopback with a per-boot placeholder instead of a real API key.", code: "X-Castbot-Model-Proxy: 1  Authorization: Bearer placeholder_boot_9a2f" },
+            { cls: "ok", lbl: "02. CONTROL PLANE MODEL PROXY", txt: "Host verifies machine token, confirms requested model matches agent config, applies rate and in-flight caps, and swaps in vault provider key.", code: "vault_key=CASTBOT_PROVIDER_KEY_ANTHROPIC  logged=false" },
+            { cls: "ok", lbl: "03. STREAM BACK TO THREAD", txt: "Tokens stream to the runtime and SSE pushes updates to the browser. Request body and key are never written to logs.", code: "200 OK  stream=sse  provider_key_exposed=false" }
+          ],
+          vCls: "ok",
+          vText: "RESULT: MODEL KEY PROXIED PER CALL (NEVER STORED IN GUEST)"
+        },
+        fetch: {
+          hops: [
+            { cls: "", lbl: "01. GUEST GIT WRAPPER", txt: "Agent executes git fetch origin. Wrapper calls castlet loopback /egress/git on github.com.", code: "GET /org/docs.git/info/refs?service=git-upload-pack" },
+            { cls: "ok", lbl: "02. SMART-HTTP READ CLASSIFICATION", txt: "Control plane verifies exact git-upload-pack path and query. Classified as read; no approval interruption needed.", code: "method=GET  classification=read  approval_card=skipped" },
+            { cls: "ok", lbl: "03. ALLOWLISTED PROXY", txt: "Control plane injects GitHub token, enforces HTTPS 443 and public IP dial, and streams packfile back to the VM.", code: "200 OK  audit_row=recorded" }
+          ],
+          vCls: "ok",
+          vText: "RESULT: READ PASSED AUTOMATICALLY WITH AUDIT LOGGING"
+        },
+        ssrf: {
+          hops: [
+            { cls: "", lbl: "01. GUEST REQUEST", txt: "A prompt-injected command attempts to reach a cloud metadata address or redirect off the service allowlist.", code: "GET http://169.254.169.254/metadata/v1/  (or 302 -> evil.example)" },
+            { cls: "err", lbl: "02. EGRESS ALLOWLIST & RESOLVER CHECK", txt: "Proxy rejects IP literals, non-HTTPS schemes, and non-public IPv4 answers (loopback, private, link-local, CGNAT).", code: "error=off_allowlist / redirect_refused  dialed=false" },
+            { cls: "err", lbl: "03. FIXED REFUSAL RETURNED", txt: "Control plane returns HTTP 403 with a fixed refusal sentence and records the blocked attempt in the audit log.", code: "403 Forbidden  {\"error\":\"redirect_refused\"}" }
+          ],
+          vCls: "err",
+          vText: "RESULT: BLOCKED AT CONTROL PLANE (NO UPSTREAM DIAL)"
+        }
+      };
+
+      function renderTrace(key) {
+        var t = traces[key];
+        document.getElementById("trace-out").innerHTML =
+          t.hops.map(function (h) {
+            return '<div class="hop ' + h.cls + '"><div class="hop-lbl">' + h.lbl + '</div>' +
+              '<div class="hop-txt">' + h.txt + '</div>' +
+              '<div class="hop-code">' + h.code + '</div></div>';
+          }).join("") +
+          '<div class="verdict ' + t.vCls + '"><span>' + t.vText + '</span></div>';
+      }
+
+      document.querySelectorAll(".sim-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".sim-tab").forEach(function (b) { b.classList.remove("on"); });
+          btn.classList.add("on");
+          renderTrace(btn.getAttribute("data-trace"));
+        });
+      });
+      renderTrace("pr");
+
+      var policies = {
+        ask: {
+          title: "Ask (Default)",
+          desc: "Read tools run freely so agents stay fast. Every mutating API call, git push, or write tool pauses on a hash-bound approval card.",
+          rows: [
+            ["Read repo / git fetch", "Allowed", "ok", "Runs immediately without card"],
+            ["Open GitHub PR / POST", "Approval card", "sig", "Waits up to 10 min for owner click"],
+            ["Ordinary bash command", "Approval card", "sig", "Shows command summary before execution"]
+          ]
+        },
+        auto: {
+          title: "Auto (LLM Risk Judge)",
+          desc: "Safe local work runs automatically while ambiguous shell or mutating actions are evaluated by a fast risk judge using your own model key.",
+          rows: [
+            ["Read files / run tests", "Allowed", "ok", "Classified safe; zero friction"],
+            ["Ambiguous bash command", "LLM judge", "sig", "Auto-approved if benign, else opens card"],
+            ["External service mutation", "Approval card", "sig", "Connection writes still respect host gates"]
+          ]
+        },
+        allow: {
+          title: "Always allow (Per tool)",
+          desc: "Grant trusted named tools permission to run without opening a host card, while raw HTTP or unlisted mutating calls still ask first.",
+          rows: [
+            ["Named tool (e.g. create_issue)", "Allowed", "ok", "Skips host approval card"],
+            ["Raw HTTP / unlisted POST", "Approval card", "sig", "Fallback safety gate stays active"],
+            ["Token exposure to guest", "Blocked", "err", "Token still stays sealed on control plane"]
+          ]
+        },
+        deny: {
+          title: "Deny (Hard block)",
+          desc: "Keep a tool visible in policy while refusing every invocation on the host before any upstream connection is opened.",
+          rows: [
+            ["Denied tool invocation", "Blocked", "err", "Rejected at control plane immediately"],
+            ["Shell Actions toggled off", "Removed", "err", "Removes bash, read, glob, and git tools"],
+            ["Audit record", "Logged", "ok", "Outcome saved without bodies or secrets"]
+          ]
+        }
+      };
+
+      function renderPolicy(key) {
+        var p = policies[key];
+        document.getElementById("pol-out").innerHTML =
+          '<h3 style="font-size:24px;margin-bottom:6px;">' + p.title + '</h3>' +
+          '<p style="color:var(--ink2);max-width:620px;">' + p.desc + '</p>' +
+          '<table class="pol-table"><thead><tr><th>Action</th><th>Decision</th><th>Behavior</th></tr></thead><tbody>' +
+          p.rows.map(function (r) {
+            return '<tr><td><b>' + r[0] + '</b></td><td><span class="badge ' + r[2] + '">' + r[1] + '</span></td><td style="color:var(--ink2);">' + r[3] + '</td></tr>';
+          }).join("") +
+          '</tbody></table>';
+      }
+
+      document.querySelectorAll(".pol-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".pol-btn").forEach(function (b) { b.classList.remove("on"); });
+          btn.classList.add("on");
+          renderPolicy(btn.getAttribute("data-pol"));
+        });
+      });
+      renderPolicy("ask");
+
+      document.getElementById("spec-copy").addEventListener("click", function () {
+        var btn = this;
+        if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("spec-cmd").textContent);
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1800);
+      });
+    })();
+  </script>
+  <script src="../switcher.js"></script>
+</body>
+</html>
