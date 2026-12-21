@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Built-in agent skills | castbot Docs</title>
+  <meta name="description" content="Reference of all built-in skills, MCP tools, and fallback fences shipped to every CastBot agent.">
+  <meta property="og:title" content="Built-in agent skills | castbot Docs">
+  <meta property="og:description" content="Reference of all built-in skills, MCP tools, and fallback fences shipped to every CastBot agent.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://castbot.org/docs/agent-skills/">
+  <link rel="canonical" href="https://castbot.org/docs/agent-skills/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0d1214">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/main.css">
+  <link rel="stylesheet" href="../../styles/docs.css">
+  <script src="../../scripts/theme.js"></script>
+</head>
+<body data-docs-root="../" data-doc-slug="agent-skills">
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+      </nav>
+      <div class="nav-acts">
+        <a class="btn ghost nav-act-gh" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" aria-label="View castbot source code on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" id="theme-toggle" aria-label="Toggle light and dark theme">
+          <svg id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="theme-lbl">Light</span>
+        </button>
+        <a class="btn pri nav-act-cta" href="../../#install">Self-host</a>
+        <button class="menu-btn" type="button" id="nav-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
+          <svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="nav-drawer" id="nav-drawer" aria-label="Mobile navigation" hidden>
+      <div class="wrap nav-drawer-in">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+        <div class="nav-drawer-acts">
+          <a class="btn" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn pri" href="../../#install">Self-host</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <section class="docs-topbar">
+    <div class="docs-wrap-outer">
+      <div class="docs-topbar-in">
+        <div class="docs-topbar-title">
+          <span class="docs-kicker">Documentation · 31 guides</span>
+          <p class="docs-topbar-sub">Guides for every CastBot capability, setup method, connection, and agent skill.</p>
+        </div>
+        <form class="docs-search-form" id="docs-search-form" role="search">
+          <div class="docs-search-inp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input type="search" id="docs-search-input" name="q" placeholder="Search documentation..." aria-label="Search documentation" autocomplete="off">
+            <button type="button" class="docs-search-clear" id="docs-search-clear" aria-label="Clear search" hidden>Clear</button>
+            <kbd class="docs-search-kbd" aria-hidden="true">/</kbd>
+          </div>
+        </form>
+      </div>
+      <div id="docs-results" class="docs-results" hidden aria-live="polite"></div>
+    </div>
+  </section>
+
+  <main class="docs-shell">
+    <div class="docs-wrap-outer">
+      <details class="docs-nav-mobile">
+        <summary>Browse all topics (31 guides)</summary>
+        <nav class="docs-nav-inner" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/" class="on" aria-current="page">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+      </details>
+
+      <div class="docs-layout">
+        <nav class="docs-nav" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/" class="on" aria-current="page">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+
+        <article class="docs-article" id="doc-content">
+          <div class="docs-crumb">
+            <a href="../">Docs</a>
+            <span aria-hidden="true">/</span>
+            <span>Agent Skills and CLI</span>
+          </div>
+          <h1 class="docs-title">Built-in agent skills</h1>
+          <p class="docs-lead">Reference of all built-in skills, MCP tools, and fallback fences shipped to every CastBot agent.</p>
+          <nav class="docs-toc-inline" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#documentation-docs">Documentation (docs)</a></li><li><a href="#create-agents-create-agent">Create agents (create-agent)</a></li><li><a href="#routines-routines">Routines (routines)</a></li><li><a href="#api-keys-and-secret-requests-api-keys">API keys and secret requests (api-keys)</a></li><li><a href="#account-read-tools-account">Account read tools (account)</a></li><li><a href="#groups-and-sidebar-sections-groups">Groups and sidebar sections (groups)</a></li><li><a href="#machine-control-machine">Machine control (machine)</a></li><li><a href="#threads-and-chat-control-chat">Threads and chat control (chat)</a></li><li><a href="#account-settings-settings">Account settings (settings)</a></li><li><a href="#hosted-pages-pages">Hosted pages (pages)</a></li><li><a href="#browser-and-computer-computer">Browser and computer (computer)</a></li><li><a href="#runtime-context-tool">Runtime context tool</a></li></ul></nav>
+          <div class="md docs-md">
+<p>Every CastBot agent automatically receives a set of built-in skills and MCP tools when its machine pulls its bundle. You do not have to install or configure these manually.</p>
+<p>On current runtime images, agents call these directly as MCP tools. On older images (before <strong>Replace machine</strong>), the control plane also supports markdown fallback fences so agents keep working seamlessly.</p>
+<h2 id="documentation-docs">Documentation (<code>docs</code>)</h2>
+<p>Allows any agent to quickly and efficiently browse, search, and read CastBot's built-in documentation without guessing or hallucinating setup steps.</p>
+<ul><li><strong>MCP server</strong>: <code>agents</code> (<code>castbot-mcp agents</code>)</li><li><strong>Skill path</strong>: <code>skills/docs/SKILL.md</code></li><li><strong>Tools</strong>:<ul><li><code>list_docs(category?)</code>: Returns a compact table of contents (slug, category, title, summary, and section headings).</li><li><code>search_docs(query, limit?)</code>: Full-text search across all CastBot docs, returning ranked matches with slug, section heading, and focused snippets.</li><li><code>read_doc(slug, section?)</code>: Reads one documentation page, or a single named section of a page to minimize token usage.</li></ul></li><li><strong>Fallback fence</strong>: <code>castbot-docs</code></li><li><strong>Scope</strong>: Read-only static product documentation; accesses zero user data and works on every agent turn.</li></ul>
+<h2 id="create-agents-create-agent">Create agents (<code>create-agent</code>)</h2>
+<p>Lets an agent create another agent on your account when you explicitly ask and describe its job.</p>
+<ul><li><strong>Skill path</strong>: <code>skills/create-agent/SKILL.md</code></li><li><strong>Tools</strong>: <code>create_agent(description, name?)</code>, <code>list_agents()</code></li><li><strong>Fallback fence</strong>: <code>castbot-create</code></li></ul>
+<h2 id="routines-routines">Routines (<code>routines</code>)</h2>
+<p>Lets an agent inspect, create, update, pause, delete, or trigger its own scheduled routines.</p>
+<ul><li><strong>Skill path</strong>: <code>skills/routines/SKILL.md</code></li><li><strong>Tools</strong>: <code>list_routines()</code>, <code>create_routine(name, cron, prompt, timezone?, missed?, approval?)</code>, <code>update_routine(id, ...)</code>, <code>delete_routine(id)</code>, <code>run_routine(id)</code></li><li><strong>Fallback fence</strong>: <code>castbot-routine</code></li></ul>
+<h2 id="api-keys-and-secret-requests-api-keys">API keys and secret requests (<code>api-keys</code>)</h2>
+<p>Lets an agent ask you for a connection token or named API key via a masked card in chat (never plaintext in chat) or request deletion via an approval card.</p>
+<ul><li><strong>MCP server</strong>: <code>request_secret</code> (<code>castbot-mcp request_secret</code>)</li><li><strong>Skill path</strong>: <code>skills/api-keys/SKILL.md</code></li><li><strong>Tools</strong>: <code>request_secret(connection, reason, name?, label?)</code>, <code>delete_secret(name, reason)</code></li><li><strong>Fallback fence</strong>: <code>castbot-secret</code></li></ul>
+<h2 id="account-read-tools-account">Account read tools (<code>account</code>)</h2>
+<p>Read-only tools to inspect this agent, its machine, usage, approvals, secrets metadata, files, connections, and account overview without exposing secret values.</p>
+<ul><li><strong>Skill path</strong>: <code>skills/account/SKILL.md</code></li><li><strong>Tools</strong>: <code>describe_me</code>, <code>account_usage</code>, <code>machine_status</code>, <code>approval_history(query?)</code>, <code>routine_runs(id?)</code>, <code>list_secret_names</code>, <code>list_files</code>, <code>list_connections</code>, <code>list_cli_tokens</code>, <code>account_overview</code>, <code>search_account(query)</code></li><li><strong>Fallback fence</strong>: <code>castbot-account</code></li></ul>
+<h2 id="groups-and-sidebar-sections-groups">Groups and sidebar sections (<code>groups</code>)</h2>
+<p>Lets an agent create or edit group chats and organize sidebar sections when you ask.</p>
+<ul><li><strong>Skill path</strong>: <code>skills/groups/SKILL.md</code></li><li><strong>Tools</strong>: <code>create_group</code>, <code>update_group</code>, <code>add_group_members</code>, <code>remove_group_members</code>, <code>delete_group</code>, <code>pin_group</code>, <code>unpin_group</code>, <code>create_section</code>, <code>rename_section</code>, <code>delete_section</code>, <code>move_agents</code>, <code>place_group</code></li><li><strong>Fallback fence</strong>: <code>castbot-organize</code></li></ul>
+<h2 id="machine-control-machine">Machine control (<code>machine</code>)</h2>
+<p>Lets an agent start, retry, pause, wake, or refresh its own machine when you ask.</p>
+<ul><li><strong>Skill path</strong>: <code>skills/machine/SKILL.md</code></li><li><strong>Tools</strong>: <code>start_machine</code>, <code>retry_machine</code>, <code>pause_machine</code>, <code>wake_machine</code>, <code>refresh_machine</code></li><li><strong>Fallback fence</strong>: <code>castbot-machine</code></li></ul>
+<h2 id="threads-and-chat-control-chat">Threads and chat control (<code>chat</code>)</h2>
+<p>Lets an agent stop an active reply, retry a failed run, list its threads, or open another thread from Chat.</p>
+<ul><li><strong>Skill path</strong>: <code>skills/chat/SKILL.md</code></li><li><strong>Tools</strong>: <code>stop_reply(thread?)</code>, <code>retry_run(thread?)</code>, <code>list_threads()</code>, <code>open_thread(thread)</code></li><li><strong>Fallback fence</strong>: <code>castbot-chat</code></li></ul>
+<h2 id="account-settings-settings">Account settings (<code>settings</code>)</h2>
+<p>Lets an agent update your display name or theme (<code>dark</code>, <code>light</code>, <code>system</code>) when you ask. Password, email, 2FA, and sign-out remain strictly on the Settings screen.</p>
+<ul><li><strong>Skill path</strong>: <code>skills/settings/SKILL.md</code></li><li><strong>Tools</strong>: <code>update_name(name)</code>, <code>set_theme(theme)</code></li><li><strong>Fallback fence</strong>: <code>castbot-settings</code></li></ul>
+<h2 id="hosted-pages-pages">Hosted pages (<code>pages</code>)</h2>
+<p>Lets an agent build, update, rename, delete, list, read, and share structured hosted pages.</p>
+<ul><li><strong>Skill path</strong>: <code>skills/pages/SKILL.md</code></li><li><strong>Tools</strong>: <code>create_page</code>, <code>update_page</code>, <code>rename_page</code>, <code>delete_page</code>, <code>list_pages</code>, <code>read_page</code>, <code>share_page</code></li><li><strong>Fallback fence</strong>: <code>castbot-page</code></li></ul>
+<h2 id="browser-and-computer-computer">Browser and computer (<code>computer</code>)</h2>
+<p>Lets an agent drive the guest browser (Medium tier) or full Linux desktop (Large tier) and hand control back to you for sensitive steps.</p>
+<ul><li><strong>MCP server</strong>: <code>desktop</code> (<code>castbot-mcp desktop</code>)</li><li><strong>Skill path</strong>: <code>skills/computer/SKILL.md</code></li><li><strong>Tools</strong>: <code>desktop_open</code>, <code>desktop_goto</code>, <code>desktop_snapshot</code>, <code>desktop_vision_snapshot</code> (opt-in), <code>desktop_click</code>, <code>desktop_type</code>, <code>desktop_key</code>, <code>desktop_scroll</code>, <code>desktop_handback</code></li></ul>
+<h2 id="runtime-context-tool">Runtime context tool</h2>
+<ul><li><code>context_size</code>: Always registered in the runtime image (not affected by Shell Actions). Reports the agent's current estimated token usage and compaction budget.</li></ul>
+          </div>
+          <div class="docs-meta-foot">
+            <span>Synced from <a href="https://github.com/scott/castbot/blob/main/docs/agent-skills.md" target="_blank" rel="noreferrer">docs/agent-skills.md</a> in castbot.</span>
+            <a href="https://github.com/scott/castbot/issues" target="_blank" rel="noreferrer">Report a doc issue</a>
+          </div>
+          <nav class="docs-pager" aria-label="Documentation pagination"><a class="docs-pager-card prev" href="../connections/web/"><span class="k">Previous · Connection Guides</span><span class="v">Web search connection</span></a><a class="docs-pager-card next" href="../cli/"><span class="k">Next · Agent Skills and CLI</span><span class="v">Cast CLI access</span></a></nav>
+        </article>
+
+        <aside class="docs-toc-rail" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#documentation-docs">Documentation (docs)</a></li><li><a href="#create-agents-create-agent">Create agents (create-agent)</a></li><li><a href="#routines-routines">Routines (routines)</a></li><li><a href="#api-keys-and-secret-requests-api-keys">API keys and secret requests (api-keys)</a></li><li><a href="#account-read-tools-account">Account read tools (account)</a></li><li><a href="#groups-and-sidebar-sections-groups">Groups and sidebar sections (groups)</a></li><li><a href="#machine-control-machine">Machine control (machine)</a></li><li><a href="#threads-and-chat-control-chat">Threads and chat control (chat)</a></li><li><a href="#account-settings-settings">Account settings (settings)</a></li><li><a href="#hosted-pages-pages">Hosted pages (pages)</a></li><li><a href="#browser-and-computer-computer">Browser and computer (computer)</a></li><li><a href="#runtime-context-tool">Runtime context tool</a></li></ul></aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div class="brand brand-sm">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </div>
+      <div>Open-source Go + SQLite + htmx control plane for <a class="inline-tx-link" href="https://castagent.dev" target="_blank" rel="noreferrer">Cast agents</a>.</div>
+      <div class="foot-links">
+        <a class="inline-acc-bold" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="../">Docs</a>
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Vault</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../scripts/docs.js" defer></script>
+</body>
+</html>

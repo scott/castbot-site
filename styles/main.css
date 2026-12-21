@@ -627,6 +627,12 @@ section.block { padding: 84px 0; border-top: 1px solid var(--line); }
   flex-wrap: wrap;
   gap: 14px;
 }
+.install-acts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .install-title { font-size: clamp(28px, 3.8vw, 40px); margin-bottom: 10px; }
 .install-lead { color: var(--tx2); max-width: 650px; }
 .install-tabs { display: flex; gap: 6px; margin-top: 18px; flex-wrap: wrap; }

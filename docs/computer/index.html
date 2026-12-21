@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browser and computer | castbot Docs</title>
+  <meta name="description" content="Medium-tier lightweight browser and Large-tier full Linux desktop, interactive Take control / Give back, handback cards, and redacted vision snapshots.">
+  <meta property="og:title" content="Browser and computer | castbot Docs">
+  <meta property="og:description" content="Medium-tier lightweight browser and Large-tier full Linux desktop, interactive Take control / Give back, handback cards, and redacted vision snapshots.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://castbot.org/docs/computer/">
+  <link rel="canonical" href="https://castbot.org/docs/computer/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0d1214">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/main.css">
+  <link rel="stylesheet" href="../../styles/docs.css">
+  <script src="../../scripts/theme.js"></script>
+</head>
+<body data-docs-root="../" data-doc-slug="computer">
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+      </nav>
+      <div class="nav-acts">
+        <a class="btn ghost nav-act-gh" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" aria-label="View castbot source code on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" id="theme-toggle" aria-label="Toggle light and dark theme">
+          <svg id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="theme-lbl">Light</span>
+        </button>
+        <a class="btn pri nav-act-cta" href="../../#install">Self-host</a>
+        <button class="menu-btn" type="button" id="nav-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
+          <svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="nav-drawer" id="nav-drawer" aria-label="Mobile navigation" hidden>
+      <div class="wrap nav-drawer-in">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+        <div class="nav-drawer-acts">
+          <a class="btn" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn pri" href="../../#install">Self-host</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <section class="docs-topbar">
+    <div class="docs-wrap-outer">
+      <div class="docs-topbar-in">
+        <div class="docs-topbar-title">
+          <span class="docs-kicker">Documentation · 31 guides</span>
+          <p class="docs-topbar-sub">Guides for every CastBot capability, setup method, connection, and agent skill.</p>
+        </div>
+        <form class="docs-search-form" id="docs-search-form" role="search">
+          <div class="docs-search-inp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input type="search" id="docs-search-input" name="q" placeholder="Search documentation..." aria-label="Search documentation" autocomplete="off">
+            <button type="button" class="docs-search-clear" id="docs-search-clear" aria-label="Clear search" hidden>Clear</button>
+            <kbd class="docs-search-kbd" aria-hidden="true">/</kbd>
+          </div>
+        </form>
+      </div>
+      <div id="docs-results" class="docs-results" hidden aria-live="polite"></div>
+    </div>
+  </section>
+
+  <main class="docs-shell">
+    <div class="docs-wrap-outer">
+      <details class="docs-nav-mobile">
+        <summary>Browse all topics (31 guides)</summary>
+        <nav class="docs-nav-inner" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/" class="on" aria-current="page">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+      </details>
+
+      <div class="docs-layout">
+        <nav class="docs-nav" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/" class="on" aria-current="page">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+
+        <article class="docs-article" id="doc-content">
+          <div class="docs-crumb">
+            <a href="../">Docs</a>
+            <span aria-hidden="true">/</span>
+            <span>Agents and Chat</span>
+          </div>
+          <h1 class="docs-title">Browser and computer</h1>
+          <p class="docs-lead">Medium-tier lightweight browser and Large-tier full Linux desktop, interactive Take control / Give back, handback cards, and redacted vision snapshots.</p>
+          <nav class="docs-toc-inline" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#tiers-medium-browser-vs-large-computer">Tiers: Medium browser vs Large computer</a></li><li><a href="#how-the-agent-drives-the-browser">How the agent drives the browser</a></li><li><a href="#taking-control-and-handback">Taking control and handback</a></li><li><a href="#redacted-vision-snapshots">Redacted vision snapshots</a></li></ul></nav>
+          <div class="md docs-md">
+<p>CastBot agents can browse the web interactively and, on Large machines, use a full graphical Linux desktop while letting you watch live and take over whenever a login, 2FA code, passkey, or captcha appears.</p>
+<h2 id="tiers-medium-browser-vs-large-computer">Tiers: Medium browser vs Large computer</h2>
+<p>Nothing starts at boot, so an agent that never opens a browser spends zero extra memory.</p>
+<div class="md-table" tabindex="0"><table><thead><tr><th>Machine tier</th><th>Session type</th><th>What runs inside the guest</th><th>UI panel tab</th></tr></thead><tbody><tr><td><strong>Small</strong> (1 vCPU, 2 GiB)</td><td>Unavailable</td><td><code>desktop_open</code> refuses and does not start a browser</td><td>Hidden</td></tr><tr><td><strong>Medium</strong> (2 vCPU, 4 GiB)</td><td>Lightweight <strong>Browser</strong></td><td>Chromium on Xvfb (1280x800) with no desktop environment overhead</td><td><strong>Browser</strong></td></tr><tr><td><strong>Large</strong> (8 vCPU, 16 GiB)</td><td>Full <strong>Computer</strong></td><td>Xfce desktop on Xvfb (1280x800) with Chromium, terminal, and file manager</td><td><strong>Computer</strong></td></tr></tbody></table></div>
+<p>If an agent is on a Small MicroVM, use <strong>Upgrade size</strong> on its <strong>Machine</strong> panel to move it to Medium or Large while preserving memory and workspace files. On Docker hosts, Browser and Computer availability follows effective container memory (your memory limit, or host RAM when left blank for shared host resources): at least 3 GiB enables <strong>Browser</strong>, and at least 8 GiB enables full <strong>Computer</strong>. Adjust limits anytime from <strong>Resource limits</strong> on the <strong>Machine</strong> panel.</p>
+<h2 id="how-the-agent-drives-the-browser">How the agent drives the browser</h2>
+<p>Agents interact with the browser through the <code>computer</code> skill (<code>castbot-mcp desktop</code>):</p>
+<ol><li><code>desktop_open</code>: Starts the browser or desktop session if not already running.</li><li><code>desktop_goto</code>: Navigates to an <code>http://</code> or <code>https://</code> URL. <strong>Always asks for approval</strong> first and shows the target address on the approval card.</li><li><code>desktop_snapshot</code>: Reads the current page as a structured list of interactive controls with refs such as <code>e1</code>, <code>e2</code>. Password fields are listed without their values.</li><li><code>desktop_click</code>, <code>desktop_type</code>, <code>desktop_key</code>, <code>desktop_scroll</code>: Interact with controls by ref (allowed after <code>desktop_goto</code>, blocked while you hold control).</li><li><code>desktop_handback</code>: Hands control to you and pauses agent interaction whenever a password, one-time code, captcha, or passkey is needed.</li></ol>
+<p>Browser cookies and profile data persist under <code>/app/.local/share/castbot-desktop</code> (preserved across pause/wake and Replace machine). Browser downloads land in <code>workspace/downloads</code> and appear automatically in the agent's <strong>Files</strong> panel.</p>
+<h2 id="taking-control-and-handback">Taking control and handback</h2>
+<p>Open the <strong>Browser</strong> or <strong>Computer</strong> tab in the agent panel to view the live 1280x800 screen stream (proxied through the control plane; your browser never connects directly to the machine URL).</p>
+<ul><li><strong>Take control</strong>: Locks out agent pointer and keyboard calls so you can click, type, and complete logins directly on the live screen. Frames and keystrokes are never written to transcripts or logs.</li><li><strong>Handback card</strong>: When the agent calls <code>desktop_handback</code>, CastBot posts a card in the chat (<code>The browser is yours</code> or <code>The computer is yours</code>) with direct links to open the panel and click <strong>Give back</strong> when you are done.</li><li><strong>Do not paste passwords in chat</strong>: Always use <strong>Take control</strong> to enter passwords, 2FA codes, or passkeys directly in the browser. Use masked secret cards (<code>request_secret</code>) for API keys.</li></ul>
+<h2 id="redacted-vision-snapshots">Redacted vision snapshots</h2>
+<p>By default, agents read pages strictly through structured DOM snapshots (<code>desktop_snapshot</code>) and never receive raw screenshots.</p>
+<p>For pages that DOM snapshots cannot read well (such as charts, canvas apps, or PDFs), you can opt in to <strong>Redacted vision snapshots</strong> on the agent's Browser/Computer panel (<code>POST /agents/{id}/desktop/vision</code>):</p>
+<ul><li>Off by default per agent.</li><li>When enabled, the agent can call <code>desktop_vision_snapshot</code>.</li><li>Every <code>desktop_vision_snapshot</code> call requires explicit approval before capture.</li><li>Before the image is captured, CastBot automatically masks password fields, one-time code inputs, and payment card inputs so sensitive values are not exposed to the model.</li></ul>
+          </div>
+          <div class="docs-meta-foot">
+            <span>Synced from <a href="https://github.com/scott/castbot/blob/main/docs/computer.md" target="_blank" rel="noreferrer">docs/computer.md</a> in castbot.</span>
+            <a href="https://github.com/scott/castbot/issues" target="_blank" rel="noreferrer">Report a doc issue</a>
+          </div>
+          <nav class="docs-pager" aria-label="Documentation pagination"><a class="docs-pager-card prev" href="../machines/"><span class="k">Previous · Agents and Chat</span><span class="v">Machines</span></a><a class="docs-pager-card next" href="../routines/"><span class="k">Next · Automation and Outputs</span><span class="v">Routines and webhooks</span></a></nav>
+        </article>
+
+        <aside class="docs-toc-rail" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#tiers-medium-browser-vs-large-computer">Tiers: Medium browser vs Large computer</a></li><li><a href="#how-the-agent-drives-the-browser">How the agent drives the browser</a></li><li><a href="#taking-control-and-handback">Taking control and handback</a></li><li><a href="#redacted-vision-snapshots">Redacted vision snapshots</a></li></ul></aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div class="brand brand-sm">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </div>
+      <div>Open-source Go + SQLite + htmx control plane for <a class="inline-tx-link" href="https://castagent.dev" target="_blank" rel="noreferrer">Cast agents</a>.</div>
+      <div class="foot-links">
+        <a class="inline-acc-bold" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="../">Docs</a>
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Vault</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../scripts/docs.js" defer></script>
+</body>
+</html>

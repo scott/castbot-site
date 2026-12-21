@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin and server CLI | castbot Docs</title>
+  <meta name="description" content="Host admin commands (machines, replace-machine, rollback-runtime, backup, restore) and top-level castbot CLI subcommands.">
+  <meta property="og:title" content="Admin and server CLI | castbot Docs">
+  <meta property="og:description" content="Host admin commands (machines, replace-machine, rollback-runtime, backup, restore) and top-level castbot CLI subcommands.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://castbot.org/docs/admin/">
+  <link rel="canonical" href="https://castbot.org/docs/admin/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0d1214">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/main.css">
+  <link rel="stylesheet" href="../../styles/docs.css">
+  <script src="../../scripts/theme.js"></script>
+</head>
+<body data-docs-root="../" data-doc-slug="admin">
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+      </nav>
+      <div class="nav-acts">
+        <a class="btn ghost nav-act-gh" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" aria-label="View castbot source code on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" id="theme-toggle" aria-label="Toggle light and dark theme">
+          <svg id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="theme-lbl">Light</span>
+        </button>
+        <a class="btn pri nav-act-cta" href="../../#install">Self-host</a>
+        <button class="menu-btn" type="button" id="nav-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
+          <svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="nav-drawer" id="nav-drawer" aria-label="Mobile navigation" hidden>
+      <div class="wrap nav-drawer-in">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+        <div class="nav-drawer-acts">
+          <a class="btn" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn pri" href="../../#install">Self-host</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <section class="docs-topbar">
+    <div class="docs-wrap-outer">
+      <div class="docs-topbar-in">
+        <div class="docs-topbar-title">
+          <span class="docs-kicker">Documentation · 31 guides</span>
+          <p class="docs-topbar-sub">Guides for every CastBot capability, setup method, connection, and agent skill.</p>
+        </div>
+        <form class="docs-search-form" id="docs-search-form" role="search">
+          <div class="docs-search-inp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input type="search" id="docs-search-input" name="q" placeholder="Search documentation..." aria-label="Search documentation" autocomplete="off">
+            <button type="button" class="docs-search-clear" id="docs-search-clear" aria-label="Clear search" hidden>Clear</button>
+            <kbd class="docs-search-kbd" aria-hidden="true">/</kbd>
+          </div>
+        </form>
+      </div>
+      <div id="docs-results" class="docs-results" hidden aria-live="polite"></div>
+    </div>
+  </section>
+
+  <main class="docs-shell">
+    <div class="docs-wrap-outer">
+      <details class="docs-nav-mobile">
+        <summary>Browse all topics (31 guides)</summary>
+        <nav class="docs-nav-inner" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/" class="on" aria-current="page">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+      </details>
+
+      <div class="docs-layout">
+        <nav class="docs-nav" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/" class="on" aria-current="page">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+
+        <article class="docs-article" id="doc-content">
+          <div class="docs-crumb">
+            <a href="../">Docs</a>
+            <span aria-hidden="true">/</span>
+            <span>Setup and Hosting</span>
+          </div>
+          <h1 class="docs-title">Admin and server CLI</h1>
+          <p class="docs-lead">Host admin commands (machines, replace-machine, rollback-runtime, backup, restore) and top-level castbot CLI subcommands.</p>
+          <nav class="docs-toc-inline" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#machines">machines</a></li><li><a href="#replace-machine">replace-machine</a></li><li><a href="#rollback-runtime">rollback-runtime</a></li><li><a href="#backup">backup</a></li><li><a href="#backups">backups</a></li><li><a href="#restore">restore</a></li><li><a href="#other-castbot-cli-commands">Other castbot CLI commands</a></li></ul></nav>
+          <div class="md docs-md">
+<p><code>castbot admin</code> runs on the host as the castbot user. It reads <code>/etc/castbot/castbot.env</code> the same way the server does. It uses the server's SQLite file. It does not print tokens, machine URLs, or file contents.</p>
+<p>The server must be up before a command that can change a machine. <code>castbot admin</code> checks <code>CASTBOT_PUBLIC_URL/login</code> and continues only when that returns 200. <code>machines</code>, <code>replace-machine --dry-run</code>, <code>rollback-runtime --dry-run</code>, <code>backup</code>, and <code>backups</code> do not call the machine API. <code>backup</code> can run while the server is up. <code>restore</code> refuses while that login URL answers, and it refuses when the public URL is unset.</p>
+<h2 id="machines">machines</h2>
+<div class="md-code"><div class="md-code-h"><span class="lang">code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>castbot admin machines</code></pre></div>
+<p>One line per live machine: agent name, state, image tag, and <code>update available</code> when that tag differs from <code>CASTBOT_IMAGE</code>. A line also says <code>cleanup pending</code> when a leftover machine from a failed replace still needs to be deleted. castbot retries that delete after one minute, then doubles the wait up to one hour. After 24 hours castbot stops retrying. The leftover MicroVM keeps running. Delete it in the machine host. It carries the tag <code>castbot-replace:</code> followed by the replacement id. The cleanup pending line stays. The agent can be used while that cleanup is pending. This command does not call the machine API.</p>
+<h2 id="replace-machine">replace-machine</h2>
+<div class="md-code"><div class="md-code-h"><span class="lang">code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>castbot admin replace-machine &lt;agent id or Cast CLI slug&gt; [--dry-run] [--yes] [--no-copy]</code></pre></div>
+<p>This is the same replace the Machine tab runs. It starts a new machine on <code>CASTBOT_IMAGE</code>, streams one archive of memory, workspace files, and <code>/app/.local</code>, and deletes the old machine only after the new one is healthy. The control plane proxies the archive and does not store the tree. A guest that is still on an older runtime has no archive export. The control plane then reads that guest's memory tar and workspace files and streams those into the archive. That first copy does not include <code>/app/.local</code>. The next replace does. If the new machine's runtime has no archive import yet, the copy stays the older per-file move, which also leaves <code>/app/.local</code> behind. File modes and symlinks are kept when both guests speak the archive. An archive larger than the destination disk stops the replace and leaves the agent on the old machine.</p>
+<p><code>--dry-run</code> prints the agent, the machine id prefix, the state, the current image, the target image, and any reason the replace would be refused. It does not call the machine API.</p>
+<p>Without <code>--yes</code>, the command prints the plan and waits until the agent name is typed. A different name stops the command.</p>
+<p><code>--no-copy</code> skips the memory and file copy. It is not in the web UI. The command writes a <code>replace_no_copy</code> machine event. The history list does not show that event.</p>
+<p>Exit 0 means the agent is on the new machine. Exit 1 means the old machine was kept. Exit 2 means the switch succeeded and the old machine still needs to be deleted. castbot retries that delete on its own. A paused agent stays paused. SIGINT or SIGTERM stops the command and rolls the replace back when the switch has not committed.</p>
+<p>A move that copies memory saves the runtime it left. The Machine page offers that runtime for 7 days. A move onto the same image does not change the offer. <code>--no-copy</code> retires the offer and does not save a new one, because the memory was not copied.</p>
+<h2 id="rollback-runtime">rollback-runtime</h2>
+<div class="md-code"><div class="md-code-h"><span class="lang">code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>castbot admin rollback-runtime &lt;agent id or Cast CLI slug&gt; [--dry-run] [--yes]</code></pre></div>
+<p>This is the same replace, aimed at the runtime saved by the last memory-copying move. It streams the archive again. <code>--dry-run</code> prints the agent, the current image, the rollback image, and any reason the move would be refused. It does not call the machine API.</p>
+<p>Without <code>--yes</code>, the command waits until the agent name is typed. Exit codes match <code>replace-machine</code>. When no runtime is saved, the command prints <code>rollback: none</code> and exits 1.</p>
+<h2 id="backup">backup</h2>
+<div class="md-code"><div class="md-code-h"><span class="lang">code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>castbot admin backup</code></pre></div>
+<p>Writes <code>&lt;database directory&gt;/backups/&lt;YYYY-MM-DD_HHMM&gt;/</code> in America/Denver. The directory is mode 0700. It holds a consistent <code>castbot.db</code>, the upload blobs from <code>&lt;database directory&gt;/files</code> whose names are their sha256, and a <code>RECORD</code> file with the database sha256, the schema version, <code>integrity ok</code>, the file count, and <code>files_sha256</code>. <code>files_sha256</code> is the sha256 of the sorted lines <code>&lt;name&gt; &lt;size&gt;</code>. A second backup in the same minute fails and leaves the first one in place. Backups are not deleted. The env file and the secrets key are not copied. Machine memory and workspace files that live only on a machine are not in this backup. A move copies those.</p>
+<h2 id="backups">backups</h2>
+<div class="md-code"><div class="md-code-h"><span class="lang">code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>castbot admin backups</code></pre></div>
+<p>Prints each backup id, its schema version, and its file count. A directory whose name is not a backup id is skipped.</p>
+<h2 id="restore">restore</h2>
+<div class="md-code"><div class="md-code-h"><span class="lang">code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>castbot admin restore &lt;backup id&gt; [--yes]</code></pre></div>
+<p>Stop castbot first. The command checks the backup hash, <code>PRAGMA integrity_check</code>, the schema version, and the file manifest. It moves the live database, its WAL, and its SHM aside under <code>backups/pre-restore-&lt;id&gt;-&lt;unix&gt;/</code>, then copies the snapshot into place. Blobs from the backup replace a local blob whose bytes differ. Extra blobs stay. Without <code>--yes</code>, the command waits until the backup id is typed.</p>
+<p>The secrets key is not in the backup. Restore needs the same key the snapshot was written with. The previous database file is left in the aside directory.</p>
+<h2 id="other-castbot-cli-commands">Other <code>castbot</code> CLI commands</h2>
+<p>The <code>castbot</code> binary provides these top-level subcommands in addition to <code>castbot admin</code>:</p>
+<div class="md-table" tabindex="0"><table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody><tr><td><code>castbot serve</code> (default)</td><td>Starts the CastBot control-plane HTTP server, reconciler, scheduler, and update checker</td></tr><tr><td><code>castbot create-user --email &lt;email&gt; --name "&lt;name&gt;"</code></td><td>Creates the first owner account (reads password from terminal; refuses if an account already exists)</td></tr><tr><td><code>castbot create-assistant --email &lt;email&gt;</code></td><td>Creates the default pinned <code>CastBot</code> personal assistant when that account has no agents yet</td></tr><tr><td><code>castbot seed-demo --email &lt;email&gt;</code></td><td>Seeds demo agents for local testing</td></tr><tr><td><code>castbot list-models</code></td><td>Lists available models for configured provider keys</td></tr><tr><td><code>castbot save-provider-key</code></td><td>Encrypts and stores a model provider key in the vault from the terminal</td></tr><tr><td><code>castbot version</code></td><td>Prints the binary version and commit</td></tr><tr><td><code>castbot release</code></td><td>Release manifest inspection and verification helper</td></tr><tr><td><code>castbot update</code></td><td>Self-update helper invoked by <strong>Settings -&gt; Update</strong> (see <a href="../releases/">Releases</a>)</td></tr></tbody></table></div>
+          </div>
+          <div class="docs-meta-foot">
+            <span>Synced from <a href="https://github.com/scott/castbot/blob/main/docs/admin.md" target="_blank" rel="noreferrer">docs/admin.md</a> in castbot.</span>
+            <a href="https://github.com/scott/castbot/issues" target="_blank" rel="noreferrer">Report a doc issue</a>
+          </div>
+          <nav class="docs-pager" aria-label="Documentation pagination"><a class="docs-pager-card prev" href="../deploy/"><span class="k">Previous · Setup and Hosting</span><span class="v">Deploy updates</span></a><a class="docs-pager-card next" href="../releases/"><span class="k">Next · Setup and Hosting</span><span class="v">Releases and self-updates</span></a></nav>
+        </article>
+
+        <aside class="docs-toc-rail" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#machines">machines</a></li><li><a href="#replace-machine">replace-machine</a></li><li><a href="#rollback-runtime">rollback-runtime</a></li><li><a href="#backup">backup</a></li><li><a href="#backups">backups</a></li><li><a href="#restore">restore</a></li><li><a href="#other-castbot-cli-commands">Other castbot CLI commands</a></li></ul></aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div class="brand brand-sm">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </div>
+      <div>Open-source Go + SQLite + htmx control plane for <a class="inline-tx-link" href="https://castagent.dev" target="_blank" rel="noreferrer">Cast agents</a>.</div>
+      <div class="foot-links">
+        <a class="inline-acc-bold" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="../">Docs</a>
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Vault</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../scripts/docs.js" defer></script>
+</body>
+</html>

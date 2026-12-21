@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security and approvals | castbot Docs</title>
+  <meta name="description" content="Sign-in, TOTP 2FA, approval cards, Auto risk mode, command environment scrubbing, and untrusted-origin protections.">
+  <meta property="og:title" content="Security and approvals | castbot Docs">
+  <meta property="og:description" content="Sign-in, TOTP 2FA, approval cards, Auto risk mode, command environment scrubbing, and untrusted-origin protections.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://castbot.org/docs/security-approvals/">
+  <link rel="canonical" href="https://castbot.org/docs/security-approvals/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0d1214">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/main.css">
+  <link rel="stylesheet" href="../../styles/docs.css">
+  <script src="../../scripts/theme.js"></script>
+</head>
+<body data-docs-root="../" data-doc-slug="security-approvals">
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+      </nav>
+      <div class="nav-acts">
+        <a class="btn ghost nav-act-gh" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" aria-label="View castbot source code on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" id="theme-toggle" aria-label="Toggle light and dark theme">
+          <svg id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="theme-lbl">Light</span>
+        </button>
+        <a class="btn pri nav-act-cta" href="../../#install">Self-host</a>
+        <button class="menu-btn" type="button" id="nav-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
+          <svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="nav-drawer" id="nav-drawer" aria-label="Mobile navigation" hidden>
+      <div class="wrap nav-drawer-in">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+        <div class="nav-drawer-acts">
+          <a class="btn" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn pri" href="../../#install">Self-host</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <section class="docs-topbar">
+    <div class="docs-wrap-outer">
+      <div class="docs-topbar-in">
+        <div class="docs-topbar-title">
+          <span class="docs-kicker">Documentation · 31 guides</span>
+          <p class="docs-topbar-sub">Guides for every CastBot capability, setup method, connection, and agent skill.</p>
+        </div>
+        <form class="docs-search-form" id="docs-search-form" role="search">
+          <div class="docs-search-inp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input type="search" id="docs-search-input" name="q" placeholder="Search documentation..." aria-label="Search documentation" autocomplete="off">
+            <button type="button" class="docs-search-clear" id="docs-search-clear" aria-label="Clear search" hidden>Clear</button>
+            <kbd class="docs-search-kbd" aria-hidden="true">/</kbd>
+          </div>
+        </form>
+      </div>
+      <div id="docs-results" class="docs-results" hidden aria-live="polite"></div>
+    </div>
+  </section>
+
+  <main class="docs-shell">
+    <div class="docs-wrap-outer">
+      <details class="docs-nav-mobile">
+        <summary>Browse all topics (31 guides)</summary>
+        <nav class="docs-nav-inner" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/" class="on" aria-current="page">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+      </details>
+
+      <div class="docs-layout">
+        <nav class="docs-nav" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/" class="on" aria-current="page">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+
+        <article class="docs-article" id="doc-content">
+          <div class="docs-crumb">
+            <a href="../">Docs</a>
+            <span aria-hidden="true">/</span>
+            <span>Security, Models and Integrations</span>
+          </div>
+          <h1 class="docs-title">Security and approvals</h1>
+          <p class="docs-lead">Sign-in, TOTP 2FA, approval cards, Auto risk mode, command environment scrubbing, and untrusted-origin protections.</p>
+          <nav class="docs-toc-inline" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#account-security">Account security</a></li><li><a href="#tool-permissions-and-approval-cards">Tool permissions and approval cards</a></li><li><a href="#secret-and-command-isolation">Secret and command isolation</a></li></ul></nav>
+          <div class="md docs-md">
+<p>CastBot is designed around strict isolation between your credentials, the control plane, and each agent's machine.</p>
+<h2 id="account-security">Account security</h2>
+<ul><li><strong>Sign-in</strong>: Email and password (12 to 1024 characters) with brute-force lockout protection. Passwords are never logged.</li><li><strong>Two-factor authentication (TOTP)</strong>: Optional authenticator app 2FA with recovery codes and 30-day trusted devices. Manage under <strong>Settings -&gt; Account -&gt; Two-factor</strong>.</li><li><strong>Sessions</strong>: Review and sign out all other active sessions from <strong>Settings -&gt; Account -&gt; Sign out other sessions</strong>.</li><li><strong>CSRF and headers</strong>: Every mutating browser form validates same-origin headers and CSRF tokens. Responses send strict <code>Content-Security-Policy</code>, <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code>, and <code>Referrer-Policy: no-referrer</code>.</li><li><strong>Per-user tenant isolation</strong>: Every database table holding user data is scoped by <code>user_id</code> (and <code>workspace_id</code>). One user cannot read or alter another user's agents, threads, files, secrets, routines, connections, or spend caps.</li></ul>
+<h2 id="tool-permissions-and-approval-cards">Tool permissions and approval cards</h2>
+<p>Every built-in tool and connection tool has one of four permission levels:</p>
+<div class="md-table" tabindex="0"><table><thead><tr><th>Level</th><th>Behavior</th></tr></thead><tbody><tr><td><strong>Always allow</strong></td><td>Runs immediately without pausing (default for read-only tools)</td></tr><tr><td><strong>Ask</strong></td><td>Pauses and shows an approval card in the chat and Approvals panel (default for write tools, <code>bash</code>, and <code>desktop_goto</code>)</td></tr><tr><td><strong>Auto</strong></td><td>Runs the control-plane risk evaluator: low-risk calls approve automatically without a card; high-risk or ambiguous calls fall back to an approval card. <code>Auto</code> never silently denies a call</td></tr><tr><td><strong>Deny</strong></td><td>Keeps the tool listed so the agent sees it is disabled, and blocks every call</td></tr></tbody></table></div>
+<p>When an approval card appears:</p>
+<ul><li><strong>Approve</strong>: Allows that exact call once.</li><li><strong>Always approve</strong>: Approves this call and auto-approves matching calls for the remainder of the current prompt.</li><li><strong>Deny</strong>: Blocks the call and returns a refusal to the agent.</li><li><strong>Expiration</strong>: Unanswered approval cards expire automatically after <strong>10 minutes</strong> (secret request cards expire after <strong>60 minutes</strong>).</li><li><strong>Hash-bound connection approvals</strong>: For mutating connection calls (HTTP, Git, MCP, custom remote MCP), the approval is bound to the exact SHA-256 hash of the method, path, query, body, or canonical tool arguments, and consumed once.</li></ul>
+<h2 id="secret-and-command-isolation">Secret and command isolation</h2>
+<ul><li><strong>Encrypted vault</strong>: All secrets, model keys, and connection tokens are encrypted at rest with NaCl secretbox using <code>CASTBOT_SECRETS_KEY</code> (64 hex characters in <code>castbot.env</code>, mode <code>0600</code>, distinct from <code>CASTBOT_SESSION_KEY</code>).</li><li><strong>Connection tokens never enter machines</strong>: Catalog connections, custom remote MCP credentials, and OAuth tokens stay on the control plane. Agents call a loopback egress proxy (<code>127.0.0.1:8090</code>), and the host verifies allowlisted HTTPS hosts, blocks private/loopback IPs and unsafe redirects, attaches the token, and scrubs any echoed token from responses.</li><li><strong>Proxied model keys</strong>: On current runtime images, model provider keys stay on the control plane too. Castlet forwards model requests with a per-boot placeholder, and the host adds the provider key, checks spend caps, and enforces rate/concurrency limits.</li><li><strong>Command environment scrubbing</strong>: Shell commands run as the unprivileged <code>agent</code> user (not the <code>castlet</code> or runtime user), cannot read <code>/app/.cast</code> or <code>/app/.castlet</code>, and receive a scrubbed environment (<code>PATH</code>, <code>HOME</code>, <code>LANG</code>, <code>TERM</code>, <code>TZ</code>, workspace, install prefixes). Granted agent secrets are hidden from shell commands unless you explicitly check <strong>Available to commands</strong> on that secret; model keys are never exposed to commands.</li><li><strong>Untrusted-origin tool fence</strong>: Shared-bot grantee turns, multi-human group turns, routine webhooks, and inbound Slack/Telegram messages cannot invoke owner-scoped control-plane tools (<code>create_agent</code>, <code>account_overview</code>, <code>list_secret_names</code>, <code>update_name</code>, <code>request_secret</code>, delegation handoffs, and similar). Reading static CastBot product documentation (<code>docs</code> skill) remains safe everywhere because it accesses zero user data.</li></ul>
+          </div>
+          <div class="docs-meta-foot">
+            <span>Synced from <a href="https://github.com/scott/castbot/blob/main/docs/security-approvals.md" target="_blank" rel="noreferrer">docs/security-approvals.md</a> in castbot.</span>
+            <a href="https://github.com/scott/castbot/issues" target="_blank" rel="noreferrer">Report a doc issue</a>
+          </div>
+          <nav class="docs-pager" aria-label="Documentation pagination"><a class="docs-pager-card prev" href="../inbound-chat/"><span class="k">Previous · Automation and Outputs</span><span class="v">Inbound chat routing</span></a><a class="docs-pager-card next" href="../secrets/"><span class="k">Next · Security, Models and Integrations</span><span class="v">Secrets vault</span></a></nav>
+        </article>
+
+        <aside class="docs-toc-rail" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#account-security">Account security</a></li><li><a href="#tool-permissions-and-approval-cards">Tool permissions and approval cards</a></li><li><a href="#secret-and-command-isolation">Secret and command isolation</a></li></ul></aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div class="brand brand-sm">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </div>
+      <div>Open-source Go + SQLite + htmx control plane for <a class="inline-tx-link" href="https://castagent.dev" target="_blank" rel="noreferrer">Cast agents</a>.</div>
+      <div class="foot-links">
+        <a class="inline-acc-bold" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="../">Docs</a>
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Vault</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../scripts/docs.js" defer></script>
+</body>
+</html>

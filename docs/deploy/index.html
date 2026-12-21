@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deploy updates | castbot Docs</title>
+  <meta name="description" content="Deploying control-plane builds from a laptop with scripts/deploy.sh, dry runs, preflight checks, and rollback.">
+  <meta property="og:title" content="Deploy updates | castbot Docs">
+  <meta property="og:description" content="Deploying control-plane builds from a laptop with scripts/deploy.sh, dry runs, preflight checks, and rollback.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://castbot.org/docs/deploy/">
+  <link rel="canonical" href="https://castbot.org/docs/deploy/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0d1214">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/main.css">
+  <link rel="stylesheet" href="../../styles/docs.css">
+  <script src="../../scripts/theme.js"></script>
+</head>
+<body data-docs-root="../" data-doc-slug="deploy">
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+      </nav>
+      <div class="nav-acts">
+        <a class="btn ghost nav-act-gh" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" aria-label="View castbot source code on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" id="theme-toggle" aria-label="Toggle light and dark theme">
+          <svg id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="theme-lbl">Light</span>
+        </button>
+        <a class="btn pri nav-act-cta" href="../../#install">Self-host</a>
+        <button class="menu-btn" type="button" id="nav-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
+          <svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="nav-drawer" id="nav-drawer" aria-label="Mobile navigation" hidden>
+      <div class="wrap nav-drawer-in">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+        <div class="nav-drawer-acts">
+          <a class="btn" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn pri" href="../../#install">Self-host</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <section class="docs-topbar">
+    <div class="docs-wrap-outer">
+      <div class="docs-topbar-in">
+        <div class="docs-topbar-title">
+          <span class="docs-kicker">Documentation · 31 guides</span>
+          <p class="docs-topbar-sub">Guides for every CastBot capability, setup method, connection, and agent skill.</p>
+        </div>
+        <form class="docs-search-form" id="docs-search-form" role="search">
+          <div class="docs-search-inp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input type="search" id="docs-search-input" name="q" placeholder="Search documentation..." aria-label="Search documentation" autocomplete="off">
+            <button type="button" class="docs-search-clear" id="docs-search-clear" aria-label="Clear search" hidden>Clear</button>
+            <kbd class="docs-search-kbd" aria-hidden="true">/</kbd>
+          </div>
+        </form>
+      </div>
+      <div id="docs-results" class="docs-results" hidden aria-live="polite"></div>
+    </div>
+  </section>
+
+  <main class="docs-shell">
+    <div class="docs-wrap-outer">
+      <details class="docs-nav-mobile">
+        <summary>Browse all topics (31 guides)</summary>
+        <nav class="docs-nav-inner" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/" class="on" aria-current="page">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+      </details>
+
+      <div class="docs-layout">
+        <nav class="docs-nav" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/" class="on" aria-current="page">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+
+        <article class="docs-article" id="doc-content">
+          <div class="docs-crumb">
+            <a href="../">Docs</a>
+            <span aria-hidden="true">/</span>
+            <span>Setup and Hosting</span>
+          </div>
+          <h1 class="docs-title">Deploy updates</h1>
+          <p class="docs-lead">Deploying control-plane builds from a laptop with scripts/deploy.sh, dry runs, preflight checks, and rollback.</p>
+          <nav class="docs-toc-inline" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#setup">Setup</a></li><li><a href="#dry-run">Dry run</a></li><li><a href="#deploy">Deploy</a></li><li><a href="#what-it-refuses">What it refuses</a></li><li><a href="#rollback">Rollback</a></li></ul></nav>
+          <div class="md docs-md">
+<p><code>scripts/deploy.sh</code> installs the castbot control plane from a laptop. It builds one static Linux binary from a commit on <code>main</code>, copies it to the host, and restarts <code>castbot</code>. It does not build or push the runtime image, and it does not edit the server env file.</p>
+<p>Nothing in this repository names a real host. Put the real host, user, and URL in <code>deploy.env</code> on the laptop. That file stays untracked.</p>
+<h2 id="setup">Setup</h2>
+<p>The laptop needs bash, git, Go <code>go1.27.5</code> (the <code>toolchain</code> line in <code>go.mod</code>), <code>python3</code>, <code>ssh</code>, <code>scp</code>, <code>curl</code>, <code>readelf</code>, and <code>sha256sum</code>. The host needs bash, <code>flock</code>, <code>sqlite3</code>, <code>sha256sum</code>, GNU <code>find</code>, GNU <code>mv</code>, <code>install</code>, <code>sudo</code>, <code>systemctl</code>, and <code>journalctl</code>. The host also needs a <code>castbot</code> user and group.</p>
+<div class="md-code"><div class="md-code-h"><span class="lang">code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>cp deploy.env.example deploy.env
+chmod 0600 deploy.env</code></pre></div>
+<p>Edit <code>deploy.env</code> with the host name, the SSH user, and the public <code>https</code> URL. Settings already present in the environment win over the file. The SSH key comes from the agent or from <code>~/.ssh/config</code>. Do not put a key path in the file or the repo.</p>
+<p>Create <code>.deploy/known_hosts</code> and put the server host key in it before the first run. The script sets <code>StrictHostKeyChecking=yes</code> and will not add a key by itself.</p>
+<p>The host layout the script expects:</p>
+<div class="md-table" tabindex="0"><table><thead><tr><th>Path</th><th>Role</th></tr></thead><tbody><tr><td><code>/opt/castbot/bin/castbot</code></td><td>Symlink to the live release</td></tr><tr><td><code>/opt/castbot/releases/&lt;sha&gt;/castbot</code></td><td>One binary per commit</td></tr><tr><td><code>/opt/castbot/RELEASE</code></td><td>The live commit</td></tr><tr><td><code>/opt/castbot/VERSION</code></td><td>The live version. A tagged release is <code>MAJOR.MINOR.PATCH</code>. Any other commit is <code>0.0.0</code> plus that commit.</td></tr><tr><td><code>/opt/castbot/data/castbot.db</code></td><td>The SQLite database</td></tr><tr><td><code>/opt/castbot/backups/&lt;YYYY-MM-DD_HHMM&gt;/</code></td><td>A consistent backup, mode 0700</td></tr><tr><td><code>/etc/castbot/castbot.env</code></td><td>Server env file</td></tr></tbody></table></div>
+<p><code>/opt/castbot</code> is the default <code>DEPLOY_APP_DIR</code>. The database path is always <code>&lt;app&gt;/data/castbot.db</code>. The script does not read <code>CASTBOT_DB</code> from the server env file, so the service has to be using that file. On the reference host the unit's WorkingDirectory is <code>&lt;app&gt;/data</code> and the env file sets <code>CASTBOT_DB</code> to the absolute <code>&lt;app&gt;/data/castbot.db</code>. If your host stores the database elsewhere, the script's in-flight, backup, and schema checks will read the wrong file.</p>
+<p>The SSH user does not own the app directory. <code>bin/</code>, <code>releases/</code>, and <code>RELEASE</code> are root-owned, <code>data/</code> is mode 0700, and the env file is not readable by the SSH user. The unit hides <code>/proc/&lt;pid&gt;</code>, and the SSH user is not in the group that can read the journal. The user needs passwordless <code>sudo -n</code>. The script uses it for the image line, every <code>sqlite3</code> call, the backup directory and its record, the release directory, the symlink, <code>RELEASE</code>, <code>VERSION</code>, prune, <code>/proc/&lt;pid&gt;/exe</code>, <code>journalctl</code>, the lock, and <code>systemctl restart</code>. A preflight runs <code>sudo -n true</code>.</p>
+<p>The binary is uploaded with <code>scp</code> into a temporary directory the SSH user can write, then <code>sudo -n install -o castbot -g castbot -m 0755</code> places it in <code>releases/&lt;sha&gt;/</code>. The schema migrates when the process starts. The script does not run a migration command of its own.</p>
+<p>After restart the script polls <code>DEPLOY_LOCAL_HEALTH_URL</code> (default <code>http://127.0.0.1:8080/login</code>) from the host and <code>&lt;DEPLOY_PUBLIC_URL&gt;/login</code> from the laptop, for up to 30 seconds.</p>
+<p>The server env file is searched with <code>grep</code> for one line, <code>CASTBOT_IMAGE=</code>. The image tag's longest hex run of 7 to 40 characters is the commit the image was built from. A short sha is enough when it is unique in the local clone, for example <code>example.invalid/castbot-runtime:abc1234</code>. Other lines in that file are not read. A new release install that sets a machine token and a public hostname writes the <code>ghcr.io/scott/castbot-runtime:&lt;full commit&gt;</code> named in the signed release. A source install selects the newest public tag whose guest inputs match the installed commit. An install without both leaves the machine host off. A later deploy still reads whatever <code>CASTBOT_IMAGE</code> is already on the server.</p>
+<h2 id="dry-run">Dry run</h2>
+<div class="md-code"><div class="md-code-h"><span class="lang">code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>scripts/deploy.sh --dry-run</code></pre></div>
+<p>A dry run refuses a dirty tree, resolves <code>origin/main</code>, checks that Go is <code>go1.27.5</code>, checks SSH and <code>sudo -n</code>, requires the <code>ci</code> workflow on that exact commit to be green, checks the running image tag, and builds the binary. It then reads the live release, the in-flight count, the schema version, checks that the journal is readable, reads free disk space, and prints every release directory a real run would delete. The target release is not on disk yet. The dry run still counts it as the newest kept directory, because a real run uploads it before pruning. It does not take a backup, upload, restart, or take the lock.</p>
+<p>Run a dry run before the first real deploy on a host that already has release directories. That first run can delete every release except the newest <code>DEPLOY_KEEP_RELEASES</code>, the live binary, and the rollback target. Backups are never deleted.</p>
+<h2 id="deploy">Deploy</h2>
+<div class="md-code"><div class="md-code-h"><span class="lang">code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>scripts/deploy.sh</code></pre></div>
+<p>Fetch <code>origin</code> first so <code>origin/main</code> is the commit you mean. The script takes a remote lock at <code>/run/lock/castbot-deploy.lock</code>. The lock holder reads stdin, so it exits when the SSH session ends, including when the local process is killed. It refuses the deploy when <code>RELEASE</code> is already the target commit, because the upload would replace the file a rollback would restore. It refuses a target that is an ancestor of the live release unless <code>--allow-downgrade</code> is passed. It refuses when any run is <code>queued</code>, <code>streaming</code>, or <code>waiting_approval</code>, backs up the database, uploads the binary, checks those runs again, points <code>bin/castbot</code> at the new file, writes <code>RELEASE</code>, and restarts the service. After the restart it checks the running process, <code>castbot</code>, <code>caddy</code>, and <code>fail2ban</code>, both <code>/login</code> URLs, <code>schema_migrations</code>, the image line, and the journal.</p>
+<p>The schema version is <code>SELECT COALESCE(MAX(version),0) FROM schema_migrations</code>. The script does not use <code>PRAGMA user_version</code>. After restart the version must be greater than or equal to the backup.</p>
+<p>A line is appended to the local deploy log in America/Denver time with the commit, the backup id, and the result. The log is gitignored.</p>
+<p>The backup directory holds <code>castbot.db</code>, a <code>files/</code> directory when <code>&lt;app&gt;/data/files</code> exists, and a <code>RECORD</code> file. <code>RECORD</code> has the sha256, <code>schema_version</code>, the integrity result, <code>files</code>, and <code>files_sha256</code>. <code>files_sha256</code> is the sha256 of the sorted lines <code>&lt;name&gt; &lt;size&gt;</code>. Only regular files whose names are the sha256 of their bytes are copied. A partial upload and a file whose name does not match its bytes are skipped. Backups are never deleted. The env file is never copied. Machine memory that lives only on a machine is not in this backup.</p>
+<p>Journal output is a count only. Matching lines are not printed.</p>
+<p>The script refuses to run under <code>bash -x</code>, because trace output would include the GitHub request header.</p>
+<h2 id="what-it-refuses">What it refuses</h2>
+<div class="md-table" tabindex="0"><table><thead><tr><th>Check</th><th>Why</th></tr></thead><tbody><tr><td>Dirty work tree</td><td>The binary must come from the commit that was tested.</td></tr><tr><td>Commit is not on <code>origin/main</code></td><td>Production installs <code>main</code> only.</td></tr><tr><td>Go is not <code>go1.27.5</code></td><td>The binary must match the <code>go.mod</code> toolchain.</td></tr><tr><td>SSH fails, <code>sudo -n</code> fails, or the known hosts file is empty</td><td>The host key has to be pinned, and the SSH user needs passwordless sudo.</td></tr><tr><td>The latest <code>ci</code> push run for that commit is missing, unfinished, or not successful on both <code>test</code> and <code>shots</code></td><td>A red or flaky run is not waived. The newest run is the one that counts.</td></tr><tr><td><code>Dockerfile</code>, <code>deploy/</code>, <code>go.mod</code>, <code>go.sum</code>, <code>cmd/castlet</code>, <code>cmd/castbot-guest</code>, <code>cmd/cast-standin</code>, <code>internal/castlet</code>, or a repo package those commands import differs from the commit in the image tag</td><td>The control plane would move ahead of the guest image. Imports come from <code>GOOS=linux GOARCH=amd64 go list -deps</code> at both commits. Files named <code>*_test.go</code> are not part of that diff.</td></tr><tr><td><code>castbot.env.example</code> has a variable the image commit does not</td><td>The new process may need a setting the host file does not document yet.</td></tr><tr><td><code>RELEASE</code> is already the target commit</td><td>The rollback copy and the running binary would be the same file.</td></tr><tr><td>The target commit is an ancestor of the live <code>RELEASE</code></td><td>That would roll the control plane back. Pass <code>--allow-downgrade</code> to do it on purpose. The live commit has to be in this clone.</td></tr><tr><td><code>RELEASE</code> and the symlink disagree, or the rollback binary is missing</td><td>The script will not guess which build is live.</td></tr><tr><td>Any run is queued, streaming, or waiting for approval</td><td>A restart would cut off that run. There is no warn mode.</td></tr><tr><td><code>sqlite3</code> is missing on the host</td><td>The in-flight check and the backup cannot run.</td></tr><tr><td>The backup fails <code>PRAGMA integrity_check</code></td><td>The copy is not a safe restore point.</td></tr><tr><td>Verify fails after restart</td><td>The previous release is put back.</td></tr><tr><td><code>bash -x</code> or another xtrace shell</td><td>The trace would print the GitHub token header.</td></tr></tbody></table></div>
+<p><code>--skip-ci-check</code> is an explicit override. On a terminal you must type the short sha. Without a terminal you must also pass <code>--i-understand-ci-is-not-green</code>. The script does not skip CI on its own.</p>
+<p>The script never prints <code>CASTBOT_DO_TOKEN</code>, <code>CASTBOT_SECRETS_KEY</code>, <code>CASTBOT_SESSION_KEY</code>, <code>CASTBOT_PROVIDER_KEY_*</code>, or a GitHub token. The only database reads are the in-flight count, <code>PRAGMA integrity_check</code>, and the schema version query. Journal checks print the match count and not the lines.</p>
+<h2 id="rollback">Rollback</h2>
+<p>If the switch, the restart, or the verify step fails, the script points <code>bin/castbot</code> back at the previous release, writes that commit to <code>RELEASE</code>, restarts, and checks the previous release again. The previous release is the commit the symlink named before the switch. It then exits nonzero. The backup from this attempt is left in place. Release directories are pruned only after a verify that succeeds. A prune keeps the newest <code>DEPLOY_KEEP_RELEASES</code> directories (default 5) and never removes the live release, the rollback target, or anything under <code>backups/</code>.</p>
+<p>The first install has no previous release. A failed verify on that install stops and leaves the backup. Restore that backup by hand if you need the old database.</p>
+          </div>
+          <div class="docs-meta-foot">
+            <span>Synced from <a href="https://github.com/scott/castbot/blob/main/docs/DEPLOY.md" target="_blank" rel="noreferrer">docs/DEPLOY.md</a> in castbot.</span>
+            <a href="https://github.com/scott/castbot/issues" target="_blank" rel="noreferrer">Report a doc issue</a>
+          </div>
+          <nav class="docs-pager" aria-label="Documentation pagination"><a class="docs-pager-card prev" href="../install/"><span class="k">Previous · Setup and Hosting</span><span class="v">Install and setup</span></a><a class="docs-pager-card next" href="../admin/"><span class="k">Next · Setup and Hosting</span><span class="v">Admin and server CLI</span></a></nav>
+        </article>
+
+        <aside class="docs-toc-rail" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#setup">Setup</a></li><li><a href="#dry-run">Dry run</a></li><li><a href="#deploy">Deploy</a></li><li><a href="#what-it-refuses">What it refuses</a></li><li><a href="#rollback">Rollback</a></li></ul></aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div class="brand brand-sm">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </div>
+      <div>Open-source Go + SQLite + htmx control plane for <a class="inline-tx-link" href="https://castagent.dev" target="_blank" rel="noreferrer">Cast agents</a>.</div>
+      <div class="foot-links">
+        <a class="inline-acc-bold" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="../">Docs</a>
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Vault</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../scripts/docs.js" defer></script>
+</body>
+</html>

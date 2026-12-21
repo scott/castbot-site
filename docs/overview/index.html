@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation | castbot</title>
+  <meta name="description" content="What CastBot is, core concepts, and a map of every capability.">
+  <meta property="og:title" content="Documentation | castbot">
+  <meta property="og:description" content="What CastBot is, core concepts, and a map of every capability.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://castbot.org/docs/">
+  <link rel="canonical" href="https://castbot.org/docs/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0d1214">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/main.css">
+  <link rel="stylesheet" href="../../styles/docs.css">
+  <script src="../../scripts/theme.js"></script>
+</head>
+<body data-docs-root="../" data-doc-slug="overview">
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+      </nav>
+      <div class="nav-acts">
+        <a class="btn ghost nav-act-gh" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" aria-label="View castbot source code on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" id="theme-toggle" aria-label="Toggle light and dark theme">
+          <svg id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="theme-lbl">Light</span>
+        </button>
+        <a class="btn pri nav-act-cta" href="../../#install">Self-host</a>
+        <button class="menu-btn" type="button" id="nav-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
+          <svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="nav-drawer" id="nav-drawer" aria-label="Mobile navigation" hidden>
+      <div class="wrap nav-drawer-in">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+        <div class="nav-drawer-acts">
+          <a class="btn" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn pri" href="../../#install">Self-host</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <section class="docs-topbar">
+    <div class="docs-wrap-outer">
+      <div class="docs-topbar-in">
+        <div class="docs-topbar-title">
+          <span class="docs-kicker">Documentation · 31 guides</span>
+          <p class="docs-topbar-sub">Guides for every CastBot capability, setup method, connection, and agent skill.</p>
+        </div>
+        <form class="docs-search-form" id="docs-search-form" role="search">
+          <div class="docs-search-inp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input type="search" id="docs-search-input" name="q" placeholder="Search documentation..." aria-label="Search documentation" autocomplete="off">
+            <button type="button" class="docs-search-clear" id="docs-search-clear" aria-label="Clear search" hidden>Clear</button>
+            <kbd class="docs-search-kbd" aria-hidden="true">/</kbd>
+          </div>
+        </form>
+      </div>
+      <div id="docs-results" class="docs-results" hidden aria-live="polite"></div>
+    </div>
+  </section>
+
+  <main class="docs-shell">
+    <div class="docs-wrap-outer">
+      <details class="docs-nav-mobile">
+        <summary>Browse all topics (31 guides)</summary>
+        <nav class="docs-nav-inner" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../" class="on" aria-current="page">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+      </details>
+
+      <div class="docs-layout">
+        <nav class="docs-nav" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../" class="on" aria-current="page">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+
+        <article class="docs-article" id="doc-content">
+          <div class="docs-crumb">
+            <a href="../">Docs</a>
+            <span aria-hidden="true">/</span>
+            <span>Getting Started</span>
+          </div>
+          <h1 class="docs-title">Overview</h1>
+          <p class="docs-lead">What CastBot is, core concepts, and a map of every capability.</p>
+          <nav class="docs-toc-inline" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#core-concepts">Core concepts</a></li><li><a href="#capability-map">Capability map</a></li><li><a href="#reading-docs-inside-castbot">Reading docs inside CastBot</a></li></ul></nav>
+          <div class="md docs-md">
+<p>CastBot is a self-hosted web control plane for Cast agents. Each agent lives in its own isolated machine (a DigitalOcean MicroVM or a local Docker container), pauses automatically when idle, and wakes when a message, routine, webhook, or inbound chat arrives.</p>
+<h2 id="core-concepts">Core concepts</h2>
+<ul><li><strong>Control plane</strong>: A Go and SQLite server with a server-rendered htmx web UI and Server-Sent Events (SSE) streaming. It manages accounts, threads, approvals, encrypted secrets, connection proxies, routines, notifications, and machine lifecycle.</li><li><strong>Agents</strong>: Each agent has its own instructions, model, tool permissions, workspace files, memory, and dedicated machine. Replies stream live into the thread; if the browser disconnects, work continues on the machine and catches up when you return.</li><li><strong>CastBot assistant</strong>: A fresh install creates a first agent named <code>CastBot</code> in your Pinned section. It acts as your personal assistant, knows how to use CastBot, can consult this documentation directly, and can delegate work to other agents on your account.</li><li><strong>Encrypted vault</strong>: Model keys, agent environment secrets, and connection tokens live in your encrypted SQLite vault (<code>CASTBOT_SECRETS_KEY</code>). Values are never displayed again after saving. Connection tokens and proxied model keys never enter agent machines.</li><li><strong>Approvals and guardrails</strong>: Read tools run without interrupting you, while write tools wait on an approval card (or use <code>Auto</code> risk evaluation). You can approve once, always approve for the current prompt, or deny.</li><li><strong>Multi-user workspaces</strong>: An owner can invite workspace members. Each person has their own agents, secrets, connections, and machines, while owners can share specific bots and create multi-human, multi-agent group chats.</li></ul>
+<h2 id="capability-map">Capability map</h2>
+<div class="md-table" tabindex="0"><table><thead><tr><th>Area</th><th>What you can do</th><th>Guide</th></tr></thead><tbody><tr><td>Setup and hosting</td><td>One-line server install, non-interactive automation, local Docker quickstart, local Ollama, manual dev echo mode</td><td><a href="../install/">Install and setup</a></td></tr><tr><td>Agents and chat</td><td>Describe-to-create, manual form, GitHub/archive import, streaming chat, file uploads and previews, threads</td><td><a href="../agents/">Agents and chat</a></td></tr><tr><td>Collaboration</td><td>Groups, <code>@Name</code> mentions, delegation and handoffs, workspace members, sharing agents, sidebar sections</td><td><a href="../collaboration/">Collaboration and groups</a></td></tr><tr><td>Machines</td><td>DigitalOcean MicroVMs, local Docker containers, sizes, auto-pause/wake, Replace, Resize, Rollback</td><td><a href="../machines/">Machines</a></td></tr><tr><td>Browser and computer</td><td>Medium-tier lightweight browser, Large-tier full Linux Xfce desktop, interactive control, handback, redacted vision</td><td><a href="../computer/">Browser and computer</a></td></tr><tr><td>Automation</td><td>Cron routines, timezones, missed-run policies, inbound HMAC webhooks</td><td><a href="../routines/">Routines and webhooks</a></td></tr><tr><td>Hosted pages</td><td>Agent-generated interactive reports, dashboards, trackers, explainers, and sharing links</td><td><a href="../pages/">Hosted pages</a></td></tr><tr><td>Alerts and messaging</td><td>Browser push, Slack, Telegram, and Email alerts; inbound Slack and Telegram chat routing</td><td><a href="../notifications/">Notifications</a>, <a href="../inbound-chat/">Inbound chat</a></td></tr><tr><td>Models and budgets</td><td>7 keyed providers + local Ollama, host model proxy, token metering, daily and monthly spend caps</td><td><a href="../providers/">Providers and budgets</a></td></tr><tr><td>Connections and MCP</td><td>12 built-in catalog integrations, OAuth or tokens, Shell Actions, custom remote HTTPS MCP servers</td><td><a href="../connections/">Connections and MCP</a></td></tr><tr><td>Security and vault</td><td>Password + optional TOTP 2FA, approval cards, Auto mode, secret scrubbing, masked chat secret cards</td><td><a href="../security-approvals/">Security and approvals</a>, <a href="../secrets/">Secrets vault</a></td></tr><tr><td>Agent skills and CLI</td><td>Built-in tools every agent can call, Cast CLI connect/import, Host Admin CLI, self-updates</td><td><a href="../agent-skills/">Agent skills</a>, <a href="../cli/">Cast CLI</a>, <a href="../admin/">Admin CLI</a></td></tr></tbody></table></div>
+<h2 id="reading-docs-inside-castbot">Reading docs inside CastBot</h2>
+<p>You can open this documentation at any time inside CastBot from the <strong>Docs</strong> link in the sidebar footer (or on mobile from the top bar) and search across every page and section. The global sidebar search (<code>/</code>) also returns matching documentation pages alongside your agents and files.</p>
+<p>Every CastBot agent also has a built-in <code>docs</code> skill (<code>list_docs</code>, <code>search_docs</code>, <code>read_doc</code>) so you can ask any agent how to configure or use a CastBot feature and it will look up the exact steps here.</p>
+          </div>
+          <div class="docs-meta-foot">
+            <span>Synced from <a href="https://github.com/scott/castbot/blob/main/docs/overview.md" target="_blank" rel="noreferrer">docs/overview.md</a> in castbot.</span>
+            <a href="https://github.com/scott/castbot/issues" target="_blank" rel="noreferrer">Report a doc issue</a>
+          </div>
+          <nav class="docs-pager" aria-label="Documentation pagination"><span></span><a class="docs-pager-card next" href="../getting-started/"><span class="k">Next · Getting Started</span><span class="v">Getting started</span></a></nav>
+        </article>
+
+        <aside class="docs-toc-rail" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#core-concepts">Core concepts</a></li><li><a href="#capability-map">Capability map</a></li><li><a href="#reading-docs-inside-castbot">Reading docs inside CastBot</a></li></ul></aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div class="brand brand-sm">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </div>
+      <div>Open-source Go + SQLite + htmx control plane for <a class="inline-tx-link" href="https://castagent.dev" target="_blank" rel="noreferrer">Cast agents</a>.</div>
+      <div class="foot-links">
+        <a class="inline-acc-bold" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="../">Docs</a>
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Vault</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../scripts/docs.js" defer></script>
+</body>
+</html>
