@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Routines and webhooks | castbot Docs</title>
+  <meta name="description" content="Scheduled cron routines with timezones and missed-run policies, plus HMAC-verified inbound routine webhooks.">
+  <meta property="og:title" content="Routines and webhooks | castbot Docs">
+  <meta property="og:description" content="Scheduled cron routines with timezones and missed-run policies, plus HMAC-verified inbound routine webhooks.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://castbot.org/docs/routines/">
+  <link rel="canonical" href="https://castbot.org/docs/routines/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0d1214">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/main.css">
+  <link rel="stylesheet" href="../../styles/docs.css">
+  <script src="../../scripts/theme.js"></script>
+</head>
+<body data-docs-root="../" data-doc-slug="routines">
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+      </nav>
+      <div class="nav-acts">
+        <a class="btn ghost nav-act-gh" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" aria-label="View castbot source code on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" id="theme-toggle" aria-label="Toggle light and dark theme">
+          <svg id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="theme-lbl">Light</span>
+        </button>
+        <a class="btn pri nav-act-cta" href="../../#install">Self-host</a>
+        <button class="menu-btn" type="button" id="nav-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
+          <svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="nav-drawer" id="nav-drawer" aria-label="Mobile navigation" hidden>
+      <div class="wrap nav-drawer-in">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+        <div class="nav-drawer-acts">
+          <a class="btn" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn pri" href="../../#install">Self-host</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <section class="docs-topbar">
+    <div class="docs-wrap-outer">
+      <div class="docs-topbar-in">
+        <div class="docs-topbar-title">
+          <span class="docs-kicker">Documentation · 31 guides</span>
+          <p class="docs-topbar-sub">Guides for every CastBot capability, setup method, connection, and agent skill.</p>
+        </div>
+        <form class="docs-search-form" id="docs-search-form" role="search">
+          <div class="docs-search-inp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input type="search" id="docs-search-input" name="q" placeholder="Search documentation..." aria-label="Search documentation" autocomplete="off">
+            <button type="button" class="docs-search-clear" id="docs-search-clear" aria-label="Clear search" hidden>Clear</button>
+            <kbd class="docs-search-kbd" aria-hidden="true">/</kbd>
+          </div>
+        </form>
+      </div>
+      <div id="docs-results" class="docs-results" hidden aria-live="polite"></div>
+    </div>
+  </section>
+
+  <main class="docs-shell">
+    <div class="docs-wrap-outer">
+      <details class="docs-nav-mobile">
+        <summary>Browse all topics (31 guides)</summary>
+        <nav class="docs-nav-inner" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/" class="on" aria-current="page">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+      </details>
+
+      <div class="docs-layout">
+        <nav class="docs-nav" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/" class="on" aria-current="page">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+
+        <article class="docs-article" id="doc-content">
+          <div class="docs-crumb">
+            <a href="../">Docs</a>
+            <span aria-hidden="true">/</span>
+            <span>Automation and Outputs</span>
+          </div>
+          <h1 class="docs-title">Routines and webhooks</h1>
+          <p class="docs-lead">Scheduled cron routines with timezones and missed-run policies, plus HMAC-verified inbound routine webhooks.</p>
+          <nav class="docs-toc-inline" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#scheduled-routines">Scheduled routines</a></li><li><a href="#inbound-routine-webhooks">Inbound routine webhooks</a></li><li class="sub"><a href="#configuring-a-webhook">Configuring a webhook</a></li><li class="sub"><a href="#request-verification-and-limits">Request verification and limits</a></li></ul></nav>
+          <div class="md docs-md">
+<p>Routines let an agent run a saved prompt automatically on a cron schedule or when triggered by an external HTTP webhook. Every execution runs on that agent's machine in its own dedicated thread so scheduled work stays organized and separate from your main chat.</p>
+<h2 id="scheduled-routines">Scheduled routines</h2>
+<p>Create and manage routines from an agent's <strong>Routines</strong> panel, or ask the agent in chat using the <code>routines</code> skill (<code>list_routines</code>, <code>create_routine</code>, <code>update_routine</code>, <code>delete_routine</code>, <code>run_routine</code>).</p>
+<p>Each routine has:</p>
+<ul><li><strong>Name</strong>: Short label shown in the Routines list and thread markers.</li><li><strong>Schedule (cron)</strong>: Standard 5-field cron expression (<code>minute hour day-of-month month day-of-week</code>). The panel previews the next scheduled run times live as you edit.</li><li><strong>Timezone</strong>: IANA timezone (for example <code>America/Denver</code>, <code>UTC</code>, <code>Europe/London</code>) so schedules respect daylight saving time.</li><li><strong>Prompt</strong>: The instructions sent to the agent when the routine fires.</li><li><strong>Missed-run policy</strong>: Choose what happens if CastBot was offline when a run was due (<code>skip</code> or <code>catch_up</code>).</li><li><strong>Approval policy</strong>: Choose what happens if a routine tries to run a tool that requires approval (<code>ask</code> to wait on an approval card and alert you, or <code>deny</code> to refuse unattended writes immediately).</li><li><strong>Enabled / paused</strong>: Pause a routine without deleting it, or click <strong>Run now</strong> to start an immediate run in a new thread.</li></ul>
+<p>If the agent's machine is paused when a routine fires, CastBot automatically wakes the machine (with a 90-second wake budget), runs the prompt, and posts a clickable run marker into the agent's chat.</p>
+<h2 id="inbound-routine-webhooks">Inbound routine webhooks</h2>
+<p>Any routine can also be triggered by external systems (CI pipelines, GitHub webhooks, monitoring alerts, Zapier/Make, cron services) via a dedicated HTTPS webhook URL: <code>/hooks/routines/&lt;webhook-id&gt;</code>.</p>
+<h3 id="configuring-a-webhook">Configuring a webhook</h3>
+<p>Open an agent's <strong>Routines</strong> panel, expand the routine's webhook settings, and generate a webhook URL and secret:</p>
+<ul><li><strong>Secret shown once</strong>: The HMAC signing secret is shown once upon creation or rotation and stored encrypted in your vault.</li><li><strong>Rotation and revocation</strong>: Click <strong>Rotate secret</strong> to invalidate the old secret immediately and issue a new one, or <strong>Revoke</strong> to disable webhook triggers on that routine.</li><li><strong>Rate limits</strong>: Configure per-routine rate limits (in addition to CastBot's built-in per-IP rate limit of 60 requests/minute).</li></ul>
+<h3 id="request-verification-and-limits">Request verification and limits</h3>
+<p>CastBot enforces strict verification on every inbound webhook request:</p>
+<ul><li><strong>HMAC-SHA256 signature</strong>: Requests must include a valid HMAC signature over the raw request body using the routine's webhook secret (supporting standard timestamped replay-protected signatures with a <strong>5-minute replay window</strong>).</li><li><strong>Body caps</strong>: Raw request bodies are capped at 256 KiB; payloads injected into the routine prompt are capped at 16 KiB (with truncation clearly marked).</li><li><strong>Untrusted origin isolation</strong>: Webhook-triggered runs are marked as untrusted external ingress. They <strong>cannot</strong> invoke owner-scoped control-plane tools (creating agents, editing settings, reading secrets/account overview, delegating to other agents, or opening secret request cards).</li><li><strong>Notifications</strong>: Enable <strong>Routine failures</strong> or <strong>Routine completions</strong> in <strong>Settings -&gt; Notifications</strong> to get alerted whenever a scheduled or webhook routine finishes or fails.</li></ul>
+          </div>
+          <div class="docs-meta-foot">
+            <span>Synced from <a href="https://github.com/scott/castbot/blob/main/docs/routines.md" target="_blank" rel="noreferrer">docs/routines.md</a> in castbot.</span>
+            <a href="https://github.com/scott/castbot/issues" target="_blank" rel="noreferrer">Report a doc issue</a>
+          </div>
+          <nav class="docs-pager" aria-label="Documentation pagination"><a class="docs-pager-card prev" href="../computer/"><span class="k">Previous · Agents and Chat</span><span class="v">Browser and computer</span></a><a class="docs-pager-card next" href="../pages/"><span class="k">Next · Automation and Outputs</span><span class="v">Hosted pages</span></a></nav>
+        </article>
+
+        <aside class="docs-toc-rail" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#scheduled-routines">Scheduled routines</a></li><li><a href="#inbound-routine-webhooks">Inbound routine webhooks</a></li><li class="sub"><a href="#configuring-a-webhook">Configuring a webhook</a></li><li class="sub"><a href="#request-verification-and-limits">Request verification and limits</a></li></ul></aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div class="brand brand-sm">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </div>
+      <div>Open-source Go + SQLite + htmx control plane for <a class="inline-tx-link" href="https://castagent.dev" target="_blank" rel="noreferrer">Cast agents</a>.</div>
+      <div class="foot-links">
+        <a class="inline-acc-bold" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="../">Docs</a>
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Vault</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../scripts/docs.js" defer></script>
+</body>
+</html>

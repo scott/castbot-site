@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install and setup | castbot Docs</title>
+  <meta name="description" content="Server install script, non-interactive automation, local Docker quickstart, Ollama, dev echo mode, and castbot.env reference.">
+  <meta property="og:title" content="Install and setup | castbot Docs">
+  <meta property="og:description" content="Server install script, non-interactive automation, local Docker quickstart, Ollama, dev echo mode, and castbot.env reference.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://castbot.org/docs/install/">
+  <link rel="canonical" href="https://castbot.org/docs/install/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0d1214">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/main.css">
+  <link rel="stylesheet" href="../../styles/docs.css">
+  <script src="../../scripts/theme.js"></script>
+</head>
+<body data-docs-root="../" data-doc-slug="install">
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+      </nav>
+      <div class="nav-acts">
+        <a class="btn ghost nav-act-gh" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" aria-label="View castbot source code on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" id="theme-toggle" aria-label="Toggle light and dark theme">
+          <svg id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="theme-lbl">Light</span>
+        </button>
+        <a class="btn pri nav-act-cta" href="../../#install">Self-host</a>
+        <button class="menu-btn" type="button" id="nav-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
+          <svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="nav-drawer" id="nav-drawer" aria-label="Mobile navigation" hidden>
+      <div class="wrap nav-drawer-in">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+        <div class="nav-drawer-acts">
+          <a class="btn" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn pri" href="../../#install">Self-host</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <section class="docs-topbar">
+    <div class="docs-wrap-outer">
+      <div class="docs-topbar-in">
+        <div class="docs-topbar-title">
+          <span class="docs-kicker">Documentation · 31 guides</span>
+          <p class="docs-topbar-sub">Guides for every CastBot capability, setup method, connection, and agent skill.</p>
+        </div>
+        <form class="docs-search-form" id="docs-search-form" role="search">
+          <div class="docs-search-inp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input type="search" id="docs-search-input" name="q" placeholder="Search documentation..." aria-label="Search documentation" autocomplete="off">
+            <button type="button" class="docs-search-clear" id="docs-search-clear" aria-label="Clear search" hidden>Clear</button>
+            <kbd class="docs-search-kbd" aria-hidden="true">/</kbd>
+          </div>
+        </form>
+      </div>
+      <div id="docs-results" class="docs-results" hidden aria-live="polite"></div>
+    </div>
+  </section>
+
+  <main class="docs-shell">
+    <div class="docs-wrap-outer">
+      <details class="docs-nav-mobile">
+        <summary>Browse all topics (31 guides)</summary>
+        <nav class="docs-nav-inner" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/" class="on" aria-current="page">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+      </details>
+
+      <div class="docs-layout">
+        <nav class="docs-nav" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/" class="on" aria-current="page">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+
+        <article class="docs-article" id="doc-content">
+          <div class="docs-crumb">
+            <a href="../">Docs</a>
+            <span aria-hidden="true">/</span>
+            <span>Setup and Hosting</span>
+          </div>
+          <h1 class="docs-title">Install and setup</h1>
+          <p class="docs-lead">Server install script, non-interactive automation, local Docker quickstart, Ollama, dev echo mode, and castbot.env reference.</p>
+          <nav class="docs-toc-inline" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#what-it-creates">What it creates</a></li><li><a href="#the-first-agent">The first agent</a></li><li><a href="#non-interactive">Non-interactive</a></li><li><a href="#local-laptop-docker-quickstart">Local / laptop Docker quickstart</a></li><li><a href="#local-development-and-dev-echo-mode">Local development and Dev Echo mode</a></li><li><a href="#server-environment-file-castbotenv">Server environment file (castbot.env)</a></li></ul></nav>
+          <div class="md docs-md">
+<p><code>scripts/install.sh</code> installs the castbot control plane on a new host and creates the first agent. It is the first-time path. Later updates still use <code>scripts/deploy.sh</code> from a laptop.</p>
+<p>On the host, as root:</p>
+<div class="md-code"><div class="md-code-h"><span class="lang">code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>curl -fsSL https://raw.githubusercontent.com/scott/castbot/main/scripts/install.sh | bash</code></pre></div>
+<p>The script reads prompts from the terminal, so the pipe is safe. Each question explains what it is for. It asks for an email, a display name, and a password of 12 to 1024 characters on one line. It then asks for an optional public hostname. A hostname installs a reverse proxy, opens ports 80 and 443, and sets <code>CASTBOT_PUBLIC_URL</code> to <code>https://</code> that name. Do not include a scheme or a port. Point the DNS A record at the host, and leave that record unproxied, before the proxy can obtain a certificate. The script reloads the proxy after writing its config. It prints success only after <code>https://&lt;hostname&gt;/login</code> answers with a valid certificate. Without a hostname, castbot listens on <code>127.0.0.1:8080</code> only. Tunnel that port and open <code>http://127.0.0.1:8080/login</code>.</p>
+<p>The machine host is optional. The prompt says Machine host. It is where agent machines run. DigitalOcean and Docker (this host) are supported. Choosing DigitalOcean asks for a DigitalOcean API token, which is a personal access token that can manage machines. The token is stored in the env file and is not printed. Choosing Docker (this host) runs agent containers locally with Docker, works with or without a public hostname, installs Docker if it is missing on Debian/Ubuntu, adds the <code>castbot</code> service user to the <code>docker</code> group when that group exists, and pre-pulls the configured runtime image if it is not already local. Press Enter to skip. The site still runs, and agent machines stay off. Sign-in uses the email and password. Two-factor can be turned on later in Settings.</p>
+<p>The model provider is optional. The prompt says Model provider. It lists OpenRouter, DigitalOcean, OpenAI, Anthropic, Google Gemini, xAI, and OpenCode Go. Paste a key for the one you choose. Choosing DigitalOcean there asks for a model access key. That key is separate from the API token on the machine host screen. After the program is installed, the installer lists the models that key can use. Press Enter to use the first model, or enter a number or a model id. The key is stored in the vault and is not printed. It is not written to the env file. Press Enter at the model provider prompt to skip and add a key later in Settings.</p>
+<h2 id="what-it-creates">What it creates</h2>
+<div class="md-table" tabindex="0"><table><thead><tr><th>Path</th><th>Role</th></tr></thead><tbody><tr><td><code>/opt/castbot/bin/castbot</code></td><td>Symlink to the live release</td></tr><tr><td><code>/opt/castbot/releases/&lt;sha&gt;/castbot</code></td><td>The control-plane binary</td></tr><tr><td><code>/opt/castbot/RELEASE</code></td><td>The live commit</td></tr><tr><td><code>/opt/castbot/VERSION</code></td><td>The live version. A tagged release is <code>MAJOR.MINOR.PATCH</code>. Any other commit is <code>0.0.0</code> plus that commit.</td></tr><tr><td><code>/opt/castbot/data/castbot.db</code></td><td>The SQLite database</td></tr><tr><td><code>/etc/castbot/castbot.env</code></td><td>Server env file, mode 0600, owner <code>castbot</code></td></tr><tr><td><code>/etc/systemd/system/castbot.service</code></td><td>The service</td></tr><tr><td><code>/etc/caddy/Caddyfile</code></td><td>Present only when a public hostname is set</td></tr></tbody></table></div>
+<p>The service runs as <code>castbot</code> and reads <code>CASTBOT_ENV_FILE=/etc/castbot/castbot.env</code>. The session key and the secrets key are generated in that file. They are not printed. When <code>CASTBOT_HOST=docker</code> is selected (with or without a public hostname), or when a DigitalOcean token and a public hostname are both set, a release install writes <code>CASTBOT_IMAGE</code> from the signed release. A source install writes the newest public tag whose guest inputs match the installed commit. Set <code>CASTBOT_IMAGE</code> before that run to use a different image. Otherwise, the image is left unset and the machine host stays off. The service still answers on <code>/login</code>. A public hostname without a token still installs the proxy and sets <code>CASTBOT_PUBLIC_URL</code>. A second run keeps the session keys. If that run adds a hostname, a machine host, a token, Docker settings, or an image that the file does not have yet, it appends those lines and does not print them. A source install stops before it writes the env file when no published image matches.</p>
+<p>The script also installs <code>sqlite3</code>, <code>fail2ban</code>, and, when a hostname is set, <code>caddy</code>. When a hostname is set, it allows the current SSH port plus ports 80 and 443, then enables the firewall. When <code>CASTBOT_HOST=docker</code> is active and UFW is enabled, it also allows the Docker control-plane port (<code>CASTBOT_DOCKER_CONTROL_PORT</code>, default <code>8443/tcp</code>) on Docker bridge interfaces (<code>docker0</code> and <code>br-+</code>) only, leaving that port blocked from external interfaces. It writes <code>/etc/caddy/Caddyfile</code>, validates that file when <code>caddy</code> is installed, enables caddy, and reloads it. The package starts caddy with its default config, so a reload is required on the first run and on a later run. The install then checks <code>http://127.0.0.1:8080/login</code> and <code>https://&lt;hostname&gt;/login</code>. The https check retries for about 90 seconds and requires a valid certificate. Set <code>CASTBOT_HTTPS_WAIT_SECONDS</code> to change that wait. If https does not come up, the script exits with an error and does not print the success line. Check that the DNS A record points at this host and is not proxied, that ports 80 and 443 are open, and run <code>journalctl -u caddy</code>. By default it downloads the latest signed release for this machine and does not install Go. Set <code>CASTBOT_REF</code> to a version tag such as <code>v0.20261124.1</code> to download that release. Set <code>CASTBOT_REF</code> to <code>main</code>, or to any other git ref, to clone and build. A source build installs Go <code>go1.27.5</code> under <code>/usr/local/go</code> only when <code>go version</code> is not already that release. A later run replaces the binary and keeps the env file. It reloads systemd, stops the service for the account commands, then starts it again.</p>
+<h2 id="the-first-agent">The first agent</h2>
+<p>After the account exists, the script runs <code>castbot create-assistant</code>. That command creates one agent named CastBot in the pinned section when the account has no agents yet.</p>
+<p>CastBot is a personal assistant for the owner and an expert on this product. Delegation is on, so CastBot can message the other agents on the account and hand them work. Write tools ask before they run. Read tools are allowed. The agent stays in draft until its machine is started. When the installer saved a model key, that model is stored on CastBot and the first chat line says to start the machine. Otherwise the first chat line says to add a key and start the machine. The machine says hello once, on the first healthy start. A later run does not change the model on an existing CastBot.</p>
+<p>A second run does not rewrite CastBot. If the account already has other agents and no CastBot, the command stops and leaves those agents alone.</p>
+<h2 id="non-interactive">Non-interactive</h2>
+<p>Set these in the environment when there is no terminal. <code>CASTBOT_INSTALL_NONINTERACTIVE=1</code> forces that path even on a terminal.</p>
+<div class="md-table" tabindex="0"><table><thead><tr><th>Setting</th><th>Role</th></tr></thead><tbody><tr><td><code>CASTBOT_ADMIN_EMAIL</code></td><td>First account email</td></tr><tr><td><code>CASTBOT_ADMIN_NAME</code></td><td>Display name</td></tr><tr><td><code>CASTBOT_ADMIN_PASSWORD</code></td><td>Password, 12 to 1024 characters</td></tr><tr><td><code>CASTBOT_PUBLIC_HOST</code></td><td>Optional hostname, without a scheme</td></tr><tr><td><code>CASTBOT_HOST</code></td><td>Optional machine host backend: <code>digitalocean</code> (default) or <code>docker</code></td></tr><tr><td><code>CASTBOT_DO_TOKEN</code></td><td>Optional DigitalOcean API token for cloud agent machines</td></tr><tr><td><code>CASTBOT_DOCKER_SOCKET</code></td><td>Optional Docker daemon socket path or URI when <code>CASTBOT_HOST=docker</code> (default <code>/var/run/docker.sock</code>)</td></tr><tr><td><code>CASTBOT_DOCKER_NETWORK</code></td><td>Optional Docker bridge network name when <code>CASTBOT_HOST=docker</code> (default <code>castbot-agents</code>)</td></tr><tr><td><code>CASTBOT_DOCKER_CONTROL_PORT</code></td><td>Optional control-plane port reachable by local containers (default <code>8443</code>)</td></tr><tr><td><code>CASTBOT_DOCKER_PAUSE_MODE</code></td><td>Optional idle behavior for Docker containers: <code>stop</code> (default) or <code>pause</code></td></tr><tr><td><code>CASTBOT_MODEL_PROVIDER</code></td><td>Optional inference provider id. Set with the key and the model, or leave all three unset</td></tr><tr><td><code>CASTBOT_MODEL_KEY</code></td><td>Optional model key for that provider. Stored in the vault. Not printed and not written to the env file</td></tr><tr><td><code>CASTBOT_MODEL</code></td><td>Model id from that provider, such as <code>xai/grok-4.7</code></td></tr><tr><td><code>CASTBOT_IMAGE</code></td><td>Runtime image override. Unset uses the signed release image, or the matching public tag for a source build, when Docker is chosen or when a DigitalOcean token and a hostname are both set</td></tr><tr><td><code>CASTBOT_REF</code></td><td>Unset downloads the latest signed release. A version tag such as <code>v0.20261124.1</code> downloads that release. Any other git ref is cloned and built</td></tr><tr><td><code>CASTBOT_WORKSPACE</code></td><td>Workspace name. The default is <code>Personal</code></td></tr><tr><td><code>CASTBOT_HTTPS_WAIT_SECONDS</code></td><td>Seconds to wait for https when a hostname is set. The default is 90</td></tr></tbody></table></div>
+<p>The script refuses to run under <code>bash -x</code>, because a trace would print the password and the generated keys. It does not print <code>CASTBOT_DO_TOKEN</code>, <code>CASTBOT_MODEL_KEY</code>, <code>CASTBOT_SESSION_KEY</code>, or <code>CASTBOT_SECRETS_KEY</code>. A partial model setting stops the install before it changes the host. When all three model settings are present, the script checks the provider and that the model id starts with that provider. It does not ask the provider for a list.</p>
+<p>The runtime image is not built on the host. <code>docs/runtime.md</code> names the public tag, and <code>docs/DEPLOY.md</code> covers later updates.</p>
+<h2 id="local-laptop-docker-quickstart">Local / laptop Docker quickstart</h2>
+<p>You can run castbot and its agent containers on a laptop or workstation using Docker Desktop (macOS or Windows), Linux Docker Engine, or Colima. Published runtime images at <code>ghcr.io/scott/castbot-runtime:&lt;sha&gt;</code> are multi-arch (<code>linux/amd64</code> and <code>linux/arm64</code>), so they run natively on both Intel/AMD and Apple Silicon / ARM64 hosts.</p>
+<ol><li>Make sure Docker is running (<code>docker info</code> succeeds). When using Colima or a non-default socket, set <code>CASTBOT_DOCKER_SOCKET</code> (or <code>DOCKER_HOST</code>) to that socket path.</li><li>Create <code>castbot.env</code> with two distinct 64-hex keys and enable the Docker host backend:</li></ol>
+<div class="md-code"><div class="md-code-h"><span class="lang">bash</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">cat &gt; castbot.env &lt;&lt;EOF
+CASTBOT_SESSION_KEY=$(openssl rand -hex 32)
+CASTBOT_SECRETS_KEY=$(openssl rand -hex 32)
+CASTBOT_ADDR=127.0.0.1:8080
+CASTBOT_DB=data/castbot.db
+CASTBOT_HOST=docker
+CASTBOT_IMAGE=ghcr.io/scott/castbot-runtime:$(git rev-parse HEAD)
+EOF
+chmod 0600 castbot.env</code></pre></div>
+<p>To pick the newest published tag matching your checkout, run <code>scripts/runtime-image.sh select "$(git rev-parse HEAD)"</code>. To build the runtime image locally instead of pulling from GHCR, run <code>scripts/runtime-image.sh build --tag castbot-runtime:local</code> and set <code>CASTBOT_IMAGE=castbot-runtime:local</code>.</p>
+<ol start="3"><li>Optional: to use local models served by Ollama on the same machine, add <code>OLLAMA_BASE_URL=http://127.0.0.1:11434</code> to your environment (or <code>castbot.env</code>) before starting castbot. No cloud model API key is required for <code>ollama/&lt;model&gt;</code> models.</li><li>Create the first account and start castbot:</li></ol>
+<div class="md-code"><div class="md-code-h"><span class="lang">bash</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">go run ./cmd/castbot create-user --email you@example.com --name "Your Name"
+go run ./cmd/castbot create-assistant --email you@example.com
+go run ./cmd/castbot serve</code></pre></div>
+<p>Open <code>http://127.0.0.1:8080/login</code> and sign in. No public hostname or DigitalOcean token is needed when <code>CASTBOT_HOST=docker</code>.</p>
+<h2 id="local-development-and-dev-echo-mode">Local development and Dev Echo mode</h2>
+<p>If you want to work on the CastBot web UI locally without Docker containers, MicroVMs, or model API keys:</p>
+<ol><li>Copy <code>castbot.env.example</code> to <code>castbot.env</code>, generate two distinct 64-hex keys with <code>openssl rand -hex 32</code>, and run <code>chmod 0600 castbot.env</code>.</li><li>Add <code>CASTBOT_DEV_ECHO=1</code> to <code>castbot.env</code> (startup refuses this flag if <code>CASTBOT_PUBLIC_URL</code> is a non-localhost <code>https://</code> URL).</li><li>Create a user, optionally seed demo agents, and start the server:</li></ol>
+<div class="md-code"><div class="md-code-h"><span class="lang">bash</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">go run ./cmd/castbot create-user --email you@example.com --name "Your Name"
+go run ./cmd/castbot seed-demo --email you@example.com
+go run ./cmd/castbot serve</code></pre></div>
+<h2 id="server-environment-file-castbotenv">Server environment file (<code>castbot.env</code>)</h2>
+<p><code>castbot</code> reads <code>CASTBOT_ENV_FILE</code> (default <code>castbot.env</code>, mode <code>0600</code> or <code>0640</code>). <code>CASTBOT_SESSION_KEY</code> and <code>CASTBOT_SECRETS_KEY</code> are read strictly from this file and never from the process environment.</p>
+<div class="md-table" tabindex="0"><table><thead><tr><th>Variable</th><th>Role</th></tr></thead><tbody><tr><td><code>CASTBOT_SESSION_KEY</code></td><td>Required 64-hex key for signing browser sessions</td></tr><tr><td><code>CASTBOT_SECRETS_KEY</code></td><td>Required 64-hex key (distinct from session key) for NaCl secretbox vault encryption</td></tr><tr><td><code>CASTBOT_ADDR</code></td><td>HTTP listen address (default <code>127.0.0.1:8080</code>)</td></tr><tr><td><code>CASTBOT_DB</code></td><td>SQLite database path (default <code>data/castbot.db</code>)</td></tr><tr><td><code>CASTBOT_PUBLIC_URL</code></td><td>Public <code>https://</code> URL used for OAuth callbacks, webhooks, and MicroVM callbacks</td></tr><tr><td><code>CASTBOT_HOST</code></td><td>Machine backend: <code>digitalocean</code> (default) or <code>docker</code></td></tr><tr><td><code>CASTBOT_DO_TOKEN</code></td><td>DigitalOcean API token when <code>CASTBOT_HOST=digitalocean</code></td></tr><tr><td><code>CASTBOT_IMAGE</code></td><td>Shared runtime container image for all agent machines</td></tr><tr><td><code>CASTBOT_DOCKER_SOCKET</code></td><td>Docker socket path/URI when <code>CASTBOT_HOST=docker</code> (default <code>/var/run/docker.sock</code>)</td></tr><tr><td><code>CASTBOT_DOCKER_NETWORK</code></td><td>Docker bridge network name (default <code>castbot-agents</code>)</td></tr><tr><td><code>CASTBOT_DOCKER_CONTROL_ADDR</code></td><td>Internal TLS control-plane bind address for containers (default <code>0.0.0.0:8443</code>)</td></tr><tr><td><code>CASTBOT_DOCKER_CONTROL_PORT</code></td><td>Internal TLS port containers connect to (default <code>8443</code>)</td></tr><tr><td><code>CASTBOT_DOCKER_PAUSE_MODE</code></td><td>Idle container action: <code>stop</code> (default) or <code>pause</code></td></tr><tr><td><code>CASTBOT_DOCKER_HOST_ADDR</code></td><td>Hostname containers use to reach control plane (default <code>host.docker.internal</code>)</td></tr><tr><td><code>CASTBOT_RUNTIME_URL</code></td><td>Optional explicit external runtime URL override</td></tr><tr><td><code>CASTBOT_DEV_ECHO</code></td><td>Set to <code>1</code> for local echo runtime (localhost only)</td></tr><tr><td><code>CASTBOT_UPDATE_MODE</code></td><td>Optional self-update policy override: <code>prompt</code>, <code>auto</code>, or <code>off</code></td></tr><tr><td><code>CASTBOT_TRUSTED_PROXIES</code></td><td>Comma-separated reverse proxy IPs or CIDRs</td></tr><tr><td><code>CASTBOT_ALLOW_WIDE_PROXIES</code></td><td>Set to <code>1</code> to permit proxy prefixes wider than <code>/8</code> (IPv4) or <code>/32</code> (IPv6)</td></tr><tr><td><code>CASTBOT_OAUTH_&lt;ID&gt;_CLIENT_ID</code> / <code>_CLIENT_SECRET</code></td><td>Optional OAuth client pair for catalog connections (<code>GITHUB</code>, <code>DIGITALOCEAN</code>, <code>GOOGLE</code>, <code>SLACK</code>, <code>NOTION</code>, <code>LINEAR</code>, <code>TODOIST</code>, <code>SENTRY</code>, <code>CLOUDFLARE</code>)</td></tr><tr><td><code>CASTBOT_SMTP_HOST</code>, <code>_PORT</code>, <code>_USER</code>, <code>_PASS</code>, <code>_FROM</code>, <code>_TLS</code></td><td>Optional instance SMTP settings for email notifications (<code>starttls</code>, <code>implicit</code>, or <code>none</code>)</td></tr><tr><td><code>OLLAMA_BASE_URL</code></td><td>Optional local Ollama server URL (for example <code>http://127.0.0.1:11434</code>)</td></tr></tbody></table></div>
+          </div>
+          <div class="docs-meta-foot">
+            <span>Synced from <a href="https://github.com/scott/castbot/blob/main/docs/INSTALL.md" target="_blank" rel="noreferrer">docs/INSTALL.md</a> in castbot.</span>
+            <a href="https://github.com/scott/castbot/issues" target="_blank" rel="noreferrer">Report a doc issue</a>
+          </div>
+          <nav class="docs-pager" aria-label="Documentation pagination"><a class="docs-pager-card prev" href="../getting-started/"><span class="k">Previous · Getting Started</span><span class="v">Getting started</span></a><a class="docs-pager-card next" href="../deploy/"><span class="k">Next · Setup and Hosting</span><span class="v">Deploy updates</span></a></nav>
+        </article>
+
+        <aside class="docs-toc-rail" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#what-it-creates">What it creates</a></li><li><a href="#the-first-agent">The first agent</a></li><li><a href="#non-interactive">Non-interactive</a></li><li><a href="#local-laptop-docker-quickstart">Local / laptop Docker quickstart</a></li><li><a href="#local-development-and-dev-echo-mode">Local development and Dev Echo mode</a></li><li><a href="#server-environment-file-castbotenv">Server environment file (castbot.env)</a></li></ul></aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div class="brand brand-sm">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </div>
+      <div>Open-source Go + SQLite + htmx control plane for <a class="inline-tx-link" href="https://castagent.dev" target="_blank" rel="noreferrer">Cast agents</a>.</div>
+      <div class="foot-links">
+        <a class="inline-acc-bold" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="../">Docs</a>
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Vault</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../scripts/docs.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connections and custom MCP | castbot Docs</title>
+  <meta name="description" content="Built-in catalog integrations, OAuth vs tokens, Shell Actions, host egress proxy, and custom remote HTTPS MCP servers.">
+  <meta property="og:title" content="Connections and custom MCP | castbot Docs">
+  <meta property="og:description" content="Built-in catalog integrations, OAuth vs tokens, Shell Actions, host egress proxy, and custom remote HTTPS MCP servers.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://castbot.org/docs/connections/">
+  <link rel="canonical" href="https://castbot.org/docs/connections/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0d1214">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/main.css">
+  <link rel="stylesheet" href="../../styles/docs.css">
+  <script src="../../scripts/theme.js"></script>
+</head>
+<body data-docs-root="../" data-doc-slug="connections">
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+      </nav>
+      <div class="nav-acts">
+        <a class="btn ghost nav-act-gh" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer" aria-label="View castbot source code on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" id="theme-toggle" aria-label="Toggle light and dark theme">
+          <svg id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="theme-lbl">Light</span>
+        </button>
+        <a class="btn pri nav-act-cta" href="../../#install">Self-host</a>
+        <button class="menu-btn" type="button" id="nav-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
+          <svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="nav-drawer" id="nav-drawer" aria-label="Mobile navigation" hidden>
+      <div class="wrap nav-drawer-in">
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Zero-trust vault</a>
+        <a href="../../#surfaces">Capabilities</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#connections">Connections</a>
+        <a href="../" class="active" aria-current="page">Docs</a>
+        <div class="nav-drawer-acts">
+          <a class="btn" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn pri" href="../../#install">Self-host</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <section class="docs-topbar">
+    <div class="docs-wrap-outer">
+      <div class="docs-topbar-in">
+        <div class="docs-topbar-title">
+          <span class="docs-kicker">Documentation · 31 guides</span>
+          <p class="docs-topbar-sub">Guides for every CastBot capability, setup method, connection, and agent skill.</p>
+        </div>
+        <form class="docs-search-form" id="docs-search-form" role="search">
+          <div class="docs-search-inp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input type="search" id="docs-search-input" name="q" placeholder="Search documentation..." aria-label="Search documentation" autocomplete="off">
+            <button type="button" class="docs-search-clear" id="docs-search-clear" aria-label="Clear search" hidden>Clear</button>
+            <kbd class="docs-search-kbd" aria-hidden="true">/</kbd>
+          </div>
+        </form>
+      </div>
+      <div id="docs-results" class="docs-results" hidden aria-live="polite"></div>
+    </div>
+  </section>
+
+  <main class="docs-shell">
+    <div class="docs-wrap-outer">
+      <details class="docs-nav-mobile">
+        <summary>Browse all topics (31 guides)</summary>
+        <nav class="docs-nav-inner" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/" class="on" aria-current="page">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+      </details>
+
+      <div class="docs-layout">
+        <nav class="docs-nav" aria-label="Documentation topics">
+          <div class="docs-nav-group"><h3 class="docs-nav-h">Getting Started</h3><ul><li><a href="../">Overview</a></li><li><a href="../getting-started/">Getting started</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Setup and Hosting</h3><ul><li><a href="../install/">Install and setup</a></li><li><a href="../deploy/">Deploy updates</a></li><li><a href="../admin/">Admin and server CLI</a></li><li><a href="../releases/">Releases and self-updates</a></li><li><a href="../runtime/">Coding runtime image</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agents and Chat</h3><ul><li><a href="../agents/">Agents and chat</a></li><li><a href="../collaboration/">Collaboration and groups</a></li><li><a href="../machines/">Machines</a></li><li><a href="../computer/">Browser and computer</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Automation and Outputs</h3><ul><li><a href="../routines/">Routines and webhooks</a></li><li><a href="../pages/">Hosted pages</a></li><li><a href="../notifications/">Notifications</a></li><li><a href="../inbound-chat/">Inbound chat routing</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Security, Models and Integrations</h3><ul><li><a href="../security-approvals/">Security and approvals</a></li><li><a href="../secrets/">Secrets vault</a></li><li><a href="../providers/">Model providers and budgets</a></li><li><a href="../connections/" class="on" aria-current="page">Connections and custom MCP</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Connection Guides</h3><ul><li><a href="../connections/cloudflare/">Cloudflare connection</a></li><li><a href="../connections/google/">Google connection</a></li><li><a href="../connections/linear/">Linear connection</a></li><li><a href="../connections/notion/">Notion connection</a></li><li><a href="../connections/sentry/">Sentry connection</a></li><li><a href="../connections/slack/">Slack connection</a></li><li><a href="../connections/stripe/">Stripe connection</a></li><li><a href="../connections/telegram/">Telegram connection</a></li><li><a href="../connections/todoist/">Todoist connection</a></li><li><a href="../connections/web/">Web search connection</a></li></ul></div>
+<div class="docs-nav-group"><h3 class="docs-nav-h">Agent Skills and CLI</h3><ul><li><a href="../agent-skills/">Built-in agent skills</a></li><li><a href="../cli/">Cast CLI access</a></li></ul></div>
+        </nav>
+
+        <article class="docs-article" id="doc-content">
+          <div class="docs-crumb">
+            <a href="../">Docs</a>
+            <span aria-hidden="true">/</span>
+            <span>Security, Models and Integrations</span>
+          </div>
+          <h1 class="docs-title">Connections and custom MCP</h1>
+          <p class="docs-lead">Built-in catalog integrations, OAuth vs tokens, Shell Actions, host egress proxy, and custom remote HTTPS MCP servers.</p>
+          <nav class="docs-toc-inline" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#what-is-stored">What is stored</a></li><li><a href="#catalog-pages">Catalog pages</a></li><li><a href="#oauth">OAuth</a></li><li><a href="#how-a-call-is-made">How a call is made</a></li><li><a href="#mcp">MCP</a></li><li><a href="#requestsecret">request_secret</a></li><li><a href="#custom-remote-mcp-servers">Custom remote MCP servers</a></li><li><a href="#limits">Limits</a></li></ul></nav>
+          <div class="md docs-md">
+<p>A connection lets an agent call a catalog service without holding the token. The token stays in the vault on the control plane. The guest receives a grant, never the secret.</p>
+<p>This is the host half of the design. The guest shim, the image, and the <code>gh</code> and <code>doctl</code> wrappers belong to the image slice. Until that slice lands, the control plane still refuses to put a connection token in the bundle, the guest environment, or the transcript.</p>
+<h2 id="what-is-stored">What is stored</h2>
+<p>The catalog ships the built-in connections in the table below. Each catalog connection is registered from its own file. You can also connect your own HTTPS remote MCP servers (see <a href="#custom-remote-mcp-servers">Custom remote MCP servers</a>). The guest accepts any well-formed catalog id or configured custom server slug the host lists, and refuses anything else.</p>
+<div class="md-table" tabindex="0"><table><thead><tr><th>Connection</th><th>Vault name</th><th>Hosts</th></tr></thead><tbody><tr><td>GitHub</td><td><code>GITHUB_CONNECTION</code></td><td><code>api.github.com</code>, <code>github.com</code></td></tr><tr><td>DigitalOcean</td><td><code>DIGITALOCEAN_CONNECTION</code></td><td><code>mcp.digitalocean.com</code>, <code>api.digitalocean.com</code></td></tr><tr><td>Web</td><td><code>WEB_CONNECTION</code></td><td><code>api.search.brave.com</code></td></tr><tr><td>Linear</td><td><code>LINEAR_CONNECTION</code></td><td><code>api.linear.app</code></td></tr><tr><td>Google</td><td><code>GOOGLE_CONNECTION</code></td><td><code>imap.gmail.com</code>, <code>smtp.gmail.com</code>, <code>apidata.googleusercontent.com</code>, <code>gmail.googleapis.com</code>, <code>www.googleapis.com</code></td></tr><tr><td>Slack</td><td><code>SLACK_CONNECTION</code></td><td><code>slack.com</code></td></tr><tr><td>Notion</td><td><code>NOTION_CONNECTION</code></td><td><code>api.notion.com</code></td></tr><tr><td>Telegram</td><td><code>TELEGRAM_CONNECTION</code></td><td><code>api.telegram.org</code></td></tr><tr><td>Sentry</td><td><code>SENTRY_CONNECTION</code></td><td><code>sentry.io</code></td></tr><tr><td>Cloudflare</td><td><code>CLOUDFLARE_CONNECTION</code></td><td><code>api.cloudflare.com</code></td></tr><tr><td>Todoist</td><td><code>TODOIST_CONNECTION</code></td><td><code>api.todoist.com</code></td></tr><tr><td>Stripe</td><td><code>STRIPE_CONNECTION</code></td><td><code>api.stripe.com</code></td></tr></tbody></table></div>
+<p>The vault name is not an environment grant. <code>GrantSecret</code> rejects it. The guest pull rejects it. A hand-written grant row still does not leave the control plane: the pull keeps <code>kind = env</code> and also drops <code>GITHUB_CONNECTION</code> and <code>DIGITALOCEAN_CONNECTION</code> if a row is forced into that kind. A later connection's vault name is refused the same way. castlet refuses the whole secrets response if a connection vault name appears.</p>
+<p>A catalog id is a lowercase letter followed by up to 31 letters, digits, or underscores. <code>request_secret</code> and <code>agents</code> are not catalog ids. A connection may store a second field in the same vault row, separated from the token by a tab. The agent cannot choose that field. A later connection adds <code>docs/connections/&lt;id&gt;.md</code> and one link in the list below.</p>
+<h2 id="catalog-pages">Catalog pages</h2>
+<ul><li>GitHub, on this page</li><li>DigitalOcean, on this page</li><li><a href="../connections/web/">Web</a></li><li><a href="../connections/linear/">Linear</a></li><li><a href="../connections/google/">Google</a></li><li><a href="../connections/slack/">Slack</a></li><li><a href="../connections/notion/">Notion</a></li><li><a href="../connections/telegram/">Telegram</a></li><li><a href="../connections/sentry/">Sentry</a></li><li><a href="../connections/cloudflare/">Cloudflare</a></li><li><a href="../connections/todoist/">Todoist</a></li><li><a href="../connections/stripe/">Stripe</a></li></ul>
+<p>The owner chooses the token's own scopes. castbot does not add a service list on top.</p>
+<p>Settings, Connections owns each catalog connection, including the account switch. Connecting stores the token in the vault and turns the connection on for every agent on the account. After a token is saved, the page shows the first characters and xxxxxxx. Change opens a blank field. A new value replaces the vault row. Leaving that field blank keeps the saved token. Save returns to the connections list. A connected card on that list says Configure. Disconnect turns the connection off for every agent and reloads a running agent. The token and the tool choices stay. No new machine is created. A connection can be on before any agent exists. The next agent you create inherits it.</p>
+<p>Each tool has a level: Ask, Always allow, or Deny. Deny keeps a named tool listed and blocks it. Always allow on a GitHub or DigitalOcean write tool skips the host approval card. Ask keeps that card for a write. A read tool set to Ask does not open a second host card. A raw git or HTTP call that is not one of those named tools still asks before a mutating request.</p>
+<p>Shell Actions is the builtin tool policy: bash, read, glob, and the git tools. It is not an egress provider, it has no token, and <code>request_secret</code> does not accept it. While it is on, every agent you own gets those tools at the levels you chose. While it is off, those tools are removed. A missing Shell Actions row stays on, so an existing agent keeps shell access until you disconnect it. The first save replaces a per-agent subset with the account levels.</p>
+<h2 id="oauth">OAuth</h2>
+<p>OAuth is used when the catalog entry has a spec and both client environment variables and <code>CASTBOT_PUBLIC_URL</code> are set. Otherwise the paste field stays. The access token and the refresh token stay in the vault. The settings page shows no characters of an OAuth token. A failed refresh says "This connection needs to be connected again." Telegram, Web, and Stripe have no spec. A pasted token already saved keeps working until the owner connects again. There is no new guest secret result.</p>
+<h2 id="how-a-call-is-made">How a call is made</h2>
+<p>The guest does not talk to GitHub or DigitalOcean with the real token. The image slice runs castlet on <code>127.0.0.1:8090</code> inside the guest. That listener is loopback only and takes no bearer. castlet calls this control plane with the machine capability, the same bearer it uses for the bundle and for env secrets. That value is not a connection token.</p>
+<p><code>GET /api/castlet/agents/{id}/egress</code> returns the status document:</p>
+<div class="md-code"><div class="md-code-h"><span class="lang">json</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code class="language-json">{"enabled": true, "providers": ["github"]}</code></pre></div>
+<p><code>enabled</code> is true for a live machine even when <code>providers</code> is empty. <code>providers</code> lists only connections that are turned on for that agent. Anything other than 200 means the guest treats connections as off.</p>
+<p>Forward routes, all <code>POST</code>, with the machine bearer:</p>
+<div class="md-table" tabindex="0"><table><thead><tr><th>Route</th><th>Body</th><th>Success</th></tr></thead><tbody><tr><td><code>/egress/http</code></td><td><code>provider</code>, <code>method</code>, <code>path</code>, <code>query</code>, <code>headers</code>, <code>body_b64</code>, <code>approval_id</code></td><td><code>{"status":200,"headers":{},"body_b64":""}</code></td></tr><tr><td><code>/egress/git</code></td><td>same document</td><td>same result. GitHub only. The host uses <code>https://github.com</code> plus <code>path</code>.</td></tr><tr><td><code>/egress/mcp</code></td><td><code>{"server":"github","message":{}}</code></td><td><code>{"message":{}}</code></td></tr><tr><td><code>/egress/secret-request</code></td><td><code>{"connection":"github","reason":"...","name":""}</code></td><td><code>{"result":"saved"}</code></td></tr></tbody></table></div>
+<p>The guest does not choose the upstream host. <code>github</code> on <code>/egress/http</code> is <code>api.github.com</code>. <code>digitalocean</code> on <code>/egress/http</code> is <code>api.digitalocean.com</code>. DigitalOcean MCP is only <code>https://mcp.digitalocean.com/mcp</code>. <code>/egress/git</code> accepts GitHub only. <code>path</code> is absolute. Methods are GET, HEAD, POST, PUT, PATCH, and DELETE.</p>
+<p>HTTP and git refusals are HTTP 403:</p>
+<div class="md-code"><div class="md-code-h"><span class="lang">json</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code class="language-json">{"error": "not_connected", "message": "Connections are not available on this machine."}</code></pre></div>
+<p><code>error</code> is <code>not_connected</code>, <code>approval_required</code>, <code>redirect_refused</code>, <code>bad_request</code>, or <code>reconnect</code>. The messages are fixed sentences. HTTP and git copy those codes and the four card results. They do not copy any other host text.</p>
+<p>An MCP refusal, once the JSON-RPC message has been read, is HTTP 200. The <code>message</code> is a JSON-RPC error whose text is one of those sentences. The guest shim turns any non-200 into the not-connected sentence, so the real sentence has to travel inside a 200. A body that is not a JSON-RPC object stays HTTP 403.</p>
+<p><code>/egress/http</code>, <code>/egress/git</code>, and <code>/egress/mcp</code> run only when that provider is in the live list. <code>/egress/secret-request</code> runs whenever the status says <code>enabled</code>, including when <code>providers</code> is empty, so an agent can ask for a token it does not have yet.</p>
+<p>The proxy allows HTTPS only, on the hosts above, with port 443. It refuses userinfo and IP literals. It dials a public address for that host. Loopback, private, link-local, multicast, and carrier-grade NAT addresses are not dialed. A private address in the same answer does not reject a public one. When the system resolver returns no public IPv4, the proxy resolves the name again through a public resolver and dials a public address from that answer. A name that resolves only to a non-public address is <code>off_allowlist</code>. Redirects are checked again, up to three, and the token is attached again after a redirect. A redirect that leaves the allowlist is <code>redirect_refused</code> and is not returned to the guest. The guest's <code>Authorization</code> and <code>Cookie</code> headers are dropped. A response body that echoes the token is rewritten before it is returned.</p>
+<p>The decoded request body may be up to 32 MiB, which is the guest buffer. The JSON result the guest reads is also capped at 32 MiB, so the relayed upstream body is smaller once base64 and the envelope are counted. A larger upstream body is refused rather than cut off.</p>
+<p>A mutating call (POST, PUT, PATCH, DELETE) needs a host approval card. A git fetch is a read only when it is real git smart HTTP on <code>github.com</code>: <code>GET</code> of a path ending in <code>/info/refs</code> with the query exactly <code>service=git-upload-pack</code>, or <code>POST</code> of <code>/&lt;owner&gt;/&lt;repo&gt;(.git)/git-upload-pack</code>. Mentioning <code>git-upload-pack</code> in an API query or path does not make the call a read. <code>git-receive-pack</code> stays a write, including <code>GET</code> discovery on <code>info/refs</code>.</p>
+<p>The card shows a short summary of the request. Secret-shaped text in that summary is removed. The approval is stored with a hash of the exact call (method, path, query, and body; for a tool call, the tool name and canonical arguments). A later call is forwarded only when that hash matches, and the approval is consumed once. A different body or different arguments is rejected and does not reach the upstream. An approved card that is not used expires on the same clock as a pending card. The handler returns the approval sentence as soon as the card exists. It does not hold the request open: the guest's forward budget for HTTP, git, and MCP is 60 seconds. When Always approve for this prompt is already on, that card is approved and consumed in the same request and the call is forwarded. The chat does not show a card the grant settled. A card the owner approved or denied one at a time still does. A denied, expired, or mismatched card does not reach the upstream. The card lasts 10 minutes. A runtime approval for a tool name does not authorize a connection write on its own.</p>
+<p><code>/egress/secret-request</code> may stay open for the 60 minute card. A connection card's result is only <code>saved</code>, <code>declined</code>, <code>expired</code>, or <code>already_configured</code>. A named API key uses the same route. See <a href="../secrets/">secrets.md</a>.</p>
+<p>Audit rows store the connection, method, path, and outcome. They do not store the token, the request body, or the response body.</p>
+<h2 id="mcp">MCP</h2>
+<p>GitHub uses an in-process adapter. It exposes a small read and write set (current user, repos, issues, pull requests, and file contents). Writes go through the same approval wait and the same allowlisted proxy.</p>
+<p>When <code>CASTBOT_OAUTH_GITHUB_CLIENT_ID</code>, <code>CASTBOT_OAUTH_GITHUB_CLIENT_SECRET</code>, and <code>CASTBOT_PUBLIC_URL</code> are set, Settings shows Connect. This is a GitHub App user token, not a classic OAuth app and not an installation token. The authorize URL does not send a classic scope list. The operator's app permissions are Contents read and write, Issues read and write, Pull requests read and write, and Metadata read. No administration, no secrets, no workflows, and no organization admin. castbot does not store a private key and does not mint an installation token. Git on <code>github.com</code> uses the access token the same way it uses a pasted token. A pasted fine-grained personal access token keeps working until the owner connects again. Leave the client pair empty to keep the paste field.</p>
+<p>DigitalOcean does not use that adapter. Every DigitalOcean MCP message is posted to <code>https://mcp.digitalocean.com/mcp</code> with the vault token. The guest still speaks to <code>castbot-mcp digitalocean</code>. The control plane opens the hosted session, then forwards <code>tools/list</code> and <code>tools/call</code>. <code>find_tools</code> and <code>retrieve_schema</code> are reads. <code>invoke_tool</code> is a write, so it asks unless the owner set Always allow. An <code>invoke_tool</code> that still needs a card is HTTP 200 with the approval sentence, and the hosted server is not called. An active Always approve grant for this prompt forwards that call in the same request. The older droplet and app tool names are refused. <code>CASTBOT_MCP_DIGITALOCEAN</code> is ignored, so a local process is not started for this connection.</p>
+<p>When <code>CASTBOT_OAUTH_DIGITALOCEAN_CLIENT_ID</code>, <code>CASTBOT_OAUTH_DIGITALOCEAN_CLIENT_SECRET</code>, and <code>CASTBOT_PUBLIC_URL</code> are set, Settings shows Connect. The authorize URL omits the scope parameter so the consent screen lets the owner choose granular scopes. The hosted MCP server receives the access token. A failed refresh does not call that server. A pasted API token keeps working until the owner connects again. Leave the client pair empty to keep the paste field.</p>
+<p>A connected DigitalOcean account gets an SSH key named castbot. New droplets use that key when the create call does not already name one. The private key stays in the vault. Disconnect leaves the key in place. If the key is not registered yet, the create call is HTTP 200 with the sentence "The SSH key is not registered yet." and the hosted server is not called.</p>
+<p>A local GitHub MCP process is not started on the 512 MB control plane. Set <code>CASTBOT_MCP_GITHUB</code> only on a host that has the memory. That process gets a clean environment with one token variable, stops after 45 seconds idle, and its stdout is checked for the token. That path is optional and off by default. It is not used for DigitalOcean.</p>
+<p>The guest still sees a normal stdio MCP command: <code>/usr/local/bin/castbot-mcp</code> with one argument. The argument is <code>request_secret</code>, <code>agents</code>, or a catalog id such as <code>github</code> or <code>digitalocean</code>. A malformed id is rejected. The command file has no <code>env</code> block and no token. The image slice installs that binary and the loopback egress. This repo writes the command file into the bundle so a reload can pick it up.</p>
+<p>If that binary is not in the image yet, the agent cannot start the shim. The token still does not enter the guest. The documented fallback is the same castlet egress: git, gh, and doctl in the guest call loopback, and the host adds the token. The guest environment still has no real token.</p>
+<h2 id="requestsecret">request_secret</h2>
+<p><code>request_secret(connection, reason)</code> renders a masked card in the chat for a catalog connection. The host accepts GitHub and DigitalOcean today. The typed value is posted to the control plane and stored in the vault. The tool's result is only <code>saved</code>, <code>declined</code>, <code>expired</code>, or <code>already_configured</code>. The card expires after 60 minutes. One pending card per connection is reused. More than five cards an hour return <code>declined</code>.</p>
+<p>A named API key is not a connection token. <code>request_secret</code> can take <code>name</code>, <code>reason</code>, and an optional <code>label</code> with an empty <code>connection</code>. <code>delete_secret</code> asks before that key is removed. An image built before catalog ids were generic only accepts <code>github</code> and <code>digitalocean</code> and uses a <code>castbot-secret</code> fence until Replace machine. See <a href="../secrets/">secrets.md</a>.</p>
+<p>If a vault row already exists, the card asks for confirmation and does not require typing the token again. An optional field can replace it. The page never shows the saved value. Saving the card turns that connection on for every agent you own.</p>
+<p>Enabling the connection updates the bundle (shim file and permissions) and reloads the guest after the current turn. The new tools show up on the next turn.</p>
+<p><code>request_secret</code> is <code>always-allow</code>. The card is the consent. Tool levels come from Settings, Connections. When a connection is on and a tool has no saved level, <code>mcp</code> is <code>ask</code>, read tools are <code>always-allow</code>, and write tools are <code>ask</code>.</p>
+<p>Auto is a fourth level, stored as <code>auto</code>. The guest <code>agent.yaml</code> maps it to <code>ask</code>, so the runtime still pauses. CastBot then decides on the host. A low-risk call is approved with no card. A high-risk call stays a card. An ambiguous call may use the owner's model key for a few seconds, and a missing key, timeout, or bad reply stays a card. Auto does not deny a call. Ask, Always allow, and Deny are unchanged. A raw HTTP or git write still asks, even when a named tool is set to Auto.</p>
+<h2 id="custom-remote-mcp-servers">Custom remote MCP servers</h2>
+<p>In addition to the built-in catalog, you can connect any remote HTTPS MCP server from <strong>Settings -&gt; Connections -&gt; Custom remote MCP servers</strong> (<code>/settings/connections</code>).</p>
+<ul><li><strong>Endpoint requirements</strong>: Public <code>https://</code> URL on port 443. Private, loopback, link-local, multicast, and carrier-grade NAT IPs are blocked, and unsafe redirects are refused.</li><li><strong>Authentication modes</strong>:<ul><li><code>none</code>: No auth header sent.</li><li><code>bearer</code>: Sends <code>Authorization: Bearer &lt;credential&gt;</code>.</li><li><code>header</code>: Sends your chosen custom header name (for example <code>X-API-Key</code>) with the saved credential.</li><li><code>basic</code>: Sends HTTP Basic authentication using the saved credential.</li></ul></li><li><strong>Vault storage</strong>: Credentials are stored encrypted in your vault and never enter any agent machine.</li><li><strong>Tool discovery</strong>: Click <strong>Test and discover tools</strong> on a server's configuration page (<code>/settings/connections/custom/&lt;slug&gt;</code>) to query its <code>tools/list</code> through the host proxy and display each discovered tool.</li><li><strong>Tool policies</strong>: Choose a default tool policy (<code>Ask</code>, <code>Auto</code>, <code>Always allow</code>, or <code>Deny</code>) plus optional per-tool overrides. Unlisted tools always fall back to the default policy. All mutating or <code>Ask</code> calls use hash-bound approvals through the host proxy.</li><li><strong>Lifecycle</strong>: Connect, Disconnect, or Delete a custom remote MCP server at any time. Running agents reload their MCP shims automatically without replacing machines.</li></ul>
+<h2 id="limits">Limits</h2>
+<ul><li>The GitHub adapter is not the full official tool list. Reads and writes outside that list need the optional host process, which is not on by default and was not measured on a 512 MB control plane. DigitalOcean tools come from the hosted MCP server.</li><li>The loopback egress, the <code>castbot-mcp</code> binary, and the git, gh, and doctl wrappers belong to the image slice. This slice is the control plane those stubs call. A rebase onto that slice should keep these host routes and drop any second guest listener.</li><li>A person who can approve a card can cause the host to use the token. That is the point of the card. The guest process still never receives the token.</li><li>An approval that is still pending when the guest's 60 second forward ends does not run later by itself. The person approves the card, and a following call uses it.</li><li>Revoke stops new proxy calls. A request already inside the upstream timeout can finish.</li><li>The optional GitHub host MCP process is not put through the allowlist. The GitHub adapter and the DigitalOcean MCP server are. Leave <code>CASTBOT_MCP_GITHUB</code> unset on the small control plane. <code>CASTBOT_MCP_DIGITALOCEAN</code> is ignored.</li><li>Screenshots and logs in this repo use fake tokens. Do not put a real token in either.</li></ul>
+          </div>
+          <div class="docs-meta-foot">
+            <span>Synced from <a href="https://github.com/scott/castbot/blob/main/docs/connections.md" target="_blank" rel="noreferrer">docs/connections.md</a> in castbot.</span>
+            <a href="https://github.com/scott/castbot/issues" target="_blank" rel="noreferrer">Report a doc issue</a>
+          </div>
+          <nav class="docs-pager" aria-label="Documentation pagination"><a class="docs-pager-card prev" href="../providers/"><span class="k">Previous · Security, Models and Integrations</span><span class="v">Model providers and budgets</span></a><a class="docs-pager-card next" href="../connections/cloudflare/"><span class="k">Next · Connection Guides</span><span class="v">Cloudflare connection</span></a></nav>
+        </article>
+
+        <aside class="docs-toc-rail" aria-label="On this page"><div class="docs-toc-h">On this page</div><ul><li><a href="#what-is-stored">What is stored</a></li><li><a href="#catalog-pages">Catalog pages</a></li><li><a href="#oauth">OAuth</a></li><li><a href="#how-a-call-is-made">How a call is made</a></li><li><a href="#mcp">MCP</a></li><li><a href="#requestsecret">request_secret</a></li><li><a href="#custom-remote-mcp-servers">Custom remote MCP servers</a></li><li><a href="#limits">Limits</a></li></ul></aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div class="brand brand-sm">
+        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="m-bg" width="28" height="28" rx="8"/><path class="m-line" d="M7.5 20.5c0-7.2 5.8-13 13-13"/><path class="m-line" d="M11.5 20.5c0-5 4-9 9-9"/><circle class="m-dot" cx="20.5" cy="20.5" r="2.4"/></svg>
+        <span><b>cast</b><span>bot</span></span>
+      </div>
+      <div>Open-source Go + SQLite + htmx control plane for <a class="inline-tx-link" href="https://castagent.dev" target="_blank" rel="noreferrer">Cast agents</a>.</div>
+      <div class="foot-links">
+        <a class="inline-acc-bold" href="https://github.com/scott/castbot" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="../">Docs</a>
+        <a href="../../#workspace">Workspace</a>
+        <a href="../../#security">Vault</a>
+        <a href="../../#runtime">Cast runtime</a>
+        <a href="../../#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../scripts/docs.js" defer></script>
+</body>
+</html>
